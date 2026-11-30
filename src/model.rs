@@ -127,6 +127,9 @@ pub(crate) struct DesktopAccount {
     // Auto-switch may move Claude Desktop here (it restarts Desktop: never on unasked).
     #[serde(default)]
     pub(crate) auto: bool,
+    // The label was given on its card; false: automatic, upgraded to a noted email (desktop_label.rs).
+    #[serde(default)]
+    pub(crate) named: bool,
 }
 
 #[derive(Serialize, Deserialize)]

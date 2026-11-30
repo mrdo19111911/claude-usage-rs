@@ -1,5 +1,5 @@
 // The "Claude accounts" section: one card per account (docs/specs/account-cards.md).
-// Parts: login, untilLine, cliLogin, deskLogin, who, paneLeft, pane, tablePanes, card, cardPaneWidth,
+// Parts: login, untilLine, cliLogin, deskLogin, deskName, accountName, who, paneLeft, pane, tablePanes, card, cardPaneWidth,
 // renderCards.
 
 // One login of the account, drawn the same way for Claude Code and Claude Desktop (equal
@@ -49,17 +49,24 @@ function deskLogin(a, d) {
     auto: ['data-dauto', d.uuid, d.auto, 'Auto-switch may move Claude Desktop to this account when the one in use reaches a limit'] };
 }
 
-// The account: on the left email (dot when in use anywhere), ✕, its problem in plain words
+// A Claude Desktop account's name: the one given on its card (✎), else the email noted
+// for it, else "Account <first 8 of its uuid>" (docs/specs/desktop-names.md).
+function deskName(d) { return d.named ? d.label : d.email || d.label; }
+// The account's name on its card and in the menus: a given name first, then the email.
+function accountName(a, d) { return (d && d.named && d.label) || (a && a.email) || (d && deskName(d)) || ''; }
+
+// The account: on the left its name (dot when in use anywhere), ✎ (Desktop), ✕, its problem in plain words
 // (errBadge, tidy.js); on the right
 // plan and state, checks.
 // ✕ removes the Claude Code login and the saved Desktop sign-in, each where not in use.
 function who(a, d) {
-  const email = (a && a.email) || (d && (d.email || d.label)) || '';
+  const email = accountName(a, d), mail = (a && a.email) || (d && d.email) || '';
   const inUse = (a && a.id === S.activeId) || (d && d.signedIn);
   const rmCli = a && a.id !== S.activeId, rmDesk = d && !d.signedIn && !S.demo;
   const rm = rmCli || rmDesk ? `<button class="btn x" ${rmCli ? `data-remove="${a.id}"` : ''} ${rmDesk ? `data-dremove="${d.uuid}"` : ''} title="Remove from this app">✕</button>` : '';
   const [icon, label] = a ? status(a) : ['', ''];
-  return `<div class="who"><div class="who-l"><div class="email ${nameTone(a)}">${inUse ? '<span class="dot"></span>' : ''}${esc(email)}${rm}</div>
+  const ren = d ? `<button class="btn ren" data-dname="${esc(d.uuid)}" title="Rename this Claude Desktop account (empty: automatic name)">✎</button>` : '';
+  return `<div class="who"><div class="who-l"><div class="email ${nameTone(a)}"${mail && mail !== email ? ` title="${esc(mail)}"` : ''}>${inUse ? '<span class="dot"></span>' : ''}${esc(email)}${ren}${rm}</div>
     ${errBadge(a)}</div>
     <div class="who-r"><div class="meta">${a ? `${esc(a.plan)} · ${icon} ${label}` : 'Not signed in to Claude Code yet: sign in to see its usage'}</div>${a ? checkLine(a) : ''}${a ? `<button class="btn check" data-check="${a.id}" title="Check this account's usage right now">Check now</button>` : ''}</div></div>`;
 }

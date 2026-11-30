@@ -20,7 +20,7 @@ impl App {
             // While signed in, the app's own sign-in is newer than the saved one.
             let saved = if signed_in { None } else { self.desktop_store.saved_session(&d.uuid, t) };
             json!({
-                "uuid": d.uuid, "label": d.label, "auto": d.auto,
+                "uuid": d.uuid, "label": d.label, "auto": d.auto, "named": d.named,
                 "email": cli.map(|a| a.email.clone()).or_else(|| noted_email(self.data_dir(), &d.uuid)),
                 "usage": cli.and_then(|a| a.usage.clone()),
                 "hasSignIn": self.desktop_store.has_sign_in(&d.uuid),

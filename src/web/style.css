@@ -5,7 +5,7 @@
    toggle (.switch); .on .wait; settings (.settings .events .note code);
    .tableview .scroll; series colours (:root --s-five --s-week); .filters; chart tooltip (.tip);
    the two logins (:root --code --desk, .sides .side .side-head .side-bars .side-switch .tag);
-   account cards (.add .acard .who .x .logins .login .auto .panes .pane);
+   account cards (.add .acard .who .x .ren .logins .login .auto .panes .pane);
    top bar and updates (.topbar .upd-pill .upd [hidden]); Claude Code on Gemini card and
    dialog (.gem-add .gem-ready .gem-warn .gem-adv .gem-ok .gem-dlg .steps .gem-key .dlg-btns .gem-watch
    .gem-pulse .gem-spin .copy-ic .gem-paste .note.small .shot .gem-privacy); help page (.help);
@@ -95,7 +95,8 @@
   .acard.muted { opacity: .75; }
   .who { display: flex; justify-content: space-between; align-items: flex-start; gap: 2px 12px; flex-wrap: wrap; }
   .who-l { min-width: 0; } .who-r { text-align: right; margin-left: auto; }
-  .who .x { margin-left: 8px; padding: 0 8px; font-size: 12px; vertical-align: 1px; }
+  .who .x, .who .ren { margin-left: 8px; padding: 0 8px; font-size: 12px; vertical-align: 1px; }
+  .who .ren { margin-left: 6px; opacity: .6; } .who .ren:hover { opacity: 1; }
   .logins { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
   .login { --c: var(--code); border: 1px solid var(--line); border-top: 3px solid var(--c); border-radius: 10px; padding: 6px 10px; min-width: 0; }
   .login.desk { --c: var(--desk); }

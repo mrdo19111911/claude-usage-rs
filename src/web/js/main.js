@@ -1,7 +1,7 @@
 // Loaded last: drawing, buttons and the load loop.
 // Parts: render, the width watcher (renderCards is in card.js, renderUpdate is in update.js, renderUsageLog in usage_log.js, renderGemini in gemini.js), setState, load, act; #viewToggle, #refresh, #import, #exit onclick;
 // autoSwitch/threshold/weekThreshold/shareDesktopSessions/useSoonestReset/renewDesktop onchange; POLL_IDS onchange (the polling settings); loginUrl, signIn, #cliAdd onclick;
-// #accts click, #sides click, run (its ✕ removes both logins), #accts change (both switches); load() and the two timers.
+// #accts click (✎: renameDesk), #sides click, run (its ✕ removes both logins), renameDesk, #accts change (both switches); load() and the two timers.
 
 function render() { if (!S) return; renderSides(); renderRows(); renderSettings(); renderUpdate(); renderUsageLog(); renderGemini(); }
 function setState(j) { S = j; clockSkew = Date.now() - j.now; render(); }
@@ -61,6 +61,8 @@ $('#accts').addEventListener('click', e => {
     act(api(`/api/accounts/${c.dataset.check}/check`, { method: 'POST' }));
     return;
   }
+  const n = e.target.closest('[data-dname]');
+  if (n) return renameDesk(n.dataset.dname);
   const t = e.target.closest('[data-activate],[data-remove],[data-signin],[data-dswitch],[data-dfirst],[data-dremove]');
   if (t) run(t.dataset);
 });
@@ -77,7 +79,7 @@ function run(ds) {
   else if (ds.signin !== undefined) signIn(ds.signin);
   else if (ds.dswitch) {
     const d = S.desktop.accounts.find(x => x.uuid === ds.dswitch);
-    if (confirm(`Claude Desktop will restart signed in as ${d.email || d.label}. Any reply in progress is cut off. Continue?`))
+    if (confirm(`Claude Desktop will restart signed in as ${deskName(d)}. Any reply in progress is cut off. Continue?`))
       act(api(`/api/desktop/${d.uuid}/switch`, { method: 'POST' }));
   } else if (ds.dfirst !== undefined) {
     if (confirm(`Claude Desktop will restart signed out. Any reply in progress is cut off. Then sign in there with ${ds.dfirst || 'the account to add'}. Continue?`))
@@ -90,6 +92,14 @@ function run(ds) {
     if (ds.dremove) p = p.then(() => api(`/api/desktop/${ds.dremove}`, { method: 'DELETE' }));
     act(p);
   }
+}
+// ✎ on a card: names its Claude Desktop account; an empty name goes back to the automatic
+// one (docs/specs/desktop-names.md). Cancel changes nothing.
+function renameDesk(uuid) {
+  const d = S.desktop.accounts.find(x => x.uuid === uuid);
+  const label = d && prompt('Name for this Claude Desktop account (leave empty for the automatic name):', deskName(d));
+  if (label === null || label === undefined) return;
+  act(api(`/api/desktop/${uuid}/name`, { method: 'POST', body: JSON.stringify({ label }) }));
 }
 // The cards' switches: may auto-switch move Claude Code / Claude Desktop to this account.
 $('#accts').addEventListener('change', e => {

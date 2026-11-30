@@ -20,7 +20,10 @@ mod web;
 mod anthropic;
 mod app;
 mod creds;
+mod desktop_label;
+mod login_backup;
 mod model;
+mod note_hook;
 mod poll;
 mod renew;
 mod port;
@@ -80,6 +83,12 @@ fn main() {
         }
         return;
     }
+    let hook_settings = claude_dir.join("settings.json");
+    // The uninstaller: take the hook above out of Claude Code's settings (note_hook.rs).
+    if args.iter().any(|a| a == "--remove-hook") {
+        let _ = note_hook::remove(&hook_settings);
+        return;
+    }
 
     // One dashboard at a time; `--quit` (the installer) ends the running one instead.
     #[cfg(windows)]
@@ -134,6 +143,13 @@ fn main() {
         app.start_usage_log(&mut st); // trims it to 60 days or seeds it (usage_log.rs)
     }
     gemini::start(&app); // cgemini.cmd again, for this run's port
+    // Names Claude Desktop accounts from their Code sessions (note_hook.rs).
+    #[cfg(windows)]
+    if !demo {
+        if let Err(e) = std::env::current_exe().map_err(|e| e.to_string()).and_then(|x| note_hook::ensure(&hook_settings, &x)) {
+            eprintln!("SessionStart hook not set: {e}");
+        }
+    }
 
     let url = format!("http://127.0.0.1:{port}");
     println!("Claude usage dashboard{}: {url}", if demo { " (demo)" } else { "" });

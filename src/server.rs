@@ -123,29 +123,8 @@ pub(crate) fn handle(app: &Arc<App>, mut rq: tiny_http::Request) {
                 *app.desktop_expect.lock().unwrap() = body["email"].as_str().filter(|e| valid_email(e)).map(String::from);
             }
             _ if path.starts_with("/api/desktop/") => {
-                let parts: Vec<&str> = path.trim_start_matches("/api/desktop/").split('/').collect();
-                let uuid = parts[0];
-                if !desktop::valid_account_id(uuid) {
-                    return Ok((404, r#"{"error":"not found"}"#.into(), "application/json"));
-                }
-                match (method.as_str(), parts.get(1).copied()) {
-                    ("POST", Some("switch")) => app.start_desktop_switch(Some(uuid.to_string()))?,
-                    ("POST", Some("auto")) => app.set_desktop_auto(uuid, body["enabled"].as_bool().ok_or(crate::switch::text::SOMETHING_WRONG)?)?,
-                    ("DELETE", None) => {
-                        // Not the real saved sign-ins from the demo, nor under a running switch.
-                        if app.demo || app.switching.load(Ordering::SeqCst) {
-                            return Err("Claude Desktop is switching accounts; try again when it is done.".into());
-                        }
-                        if app.desktop_dir.as_deref().and_then(desktop::signed_in).as_deref() == Some(uuid) {
-                            return Err("Claude Desktop is signed in to this account now; switch away first".into());
-                        }
-                        app.desktop_store.forget(uuid)?;
-                        let mut st = app.st.lock().unwrap();
-                        st.desktop.retain(|d| d.uuid != uuid);
-                        app.log(&mut st, "Claude Desktop: removed a saved account".into());
-                        app.save(&st);
-                    }
-                    _ => return Ok((404, r#"{"error":"not found"}"#.into(), "application/json")),
+                if let Some(answer) = desktop_api::answer(app, &method, &path, &body)? {
+                    return Ok(answer);
                 }
             }
             _ => {
@@ -197,3 +176,5 @@ pub(crate) fn handle(app: &Arc<App>, mut rq: tiny_http::Request) {
     let _ = rq.respond(resp);
 }
 
+#[path = "server_desktop.rs"]
+mod desktop_api;

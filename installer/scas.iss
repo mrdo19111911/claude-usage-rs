@@ -73,6 +73,11 @@ Filename: "{app}\{#AppExe}"; Parameters: "--open"; Description: "Open Smartlog C
 ; An update from the app itself (/VERYSILENT /RELAUNCH=1): start the new version again.
 Filename: "{app}\{#AppExe}"; Flags: nowait skipifnotsilent runasoriginaluser; Check: Relaunch
 
+[UninstallRun]
+; After InitializeUninstall has quit the app, before the exe is deleted: take SCAS's
+; --note-session SessionStart hook out of Claude Code's settings.json (docs/specs/note-hook.md).
+Filename: "{app}\{#AppExe}"; Parameters: "--remove-hook"; RunOnceId: "RemoveNoteHook"; Flags: runhidden waituntilterminated
+
 ; User data (%USERPROFILE%\.claude-usage-dashboard, the saved sign-ins) is kept on uninstall.
 
 [Code]

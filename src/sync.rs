@@ -74,21 +74,26 @@ impl App {
         self.save(&st);
     }
 
-    // Gives the account Claude Desktop is signed in to now an entry, if it has none.
+    // Gives the account Claude Desktop is signed in to now an entry, if it has none, and
+    // automatic names the email noted since (desktop_label.rs).
     pub(crate) fn sync_desktop(&self, st: &mut State) {
         let Some(dir) = &self.desktop_dir else { return };
-        let Some(uuid) = desktop::signed_in(dir) else { return };
-        // Signed in again after a sign-out for it: the wait is over.
-        if !self.switching.load(Ordering::SeqCst) {
-            self.desktop_expect.lock().unwrap().take();
+        let mut changed = self.refresh_desktop_labels(st);
+        if let Some(uuid) = desktop::signed_in(dir) {
+            // Signed in again after a sign-out for it: the wait is over.
+            if !self.switching.load(Ordering::SeqCst) {
+                self.desktop_expect.lock().unwrap().take();
+            }
+            if !st.desktop.iter().any(|d| d.uuid == uuid) {
+                let label = crate::desktop_label::auto_desktop_label(self.data_dir(), &uuid);
+                st.desktop.push(DesktopAccount { uuid, label: label.clone(), auto: false, named: false });
+                self.log(st, format!("Claude Desktop: added {label} (signed in now)"));
+                changed = true;
+            }
         }
-        if st.desktop.iter().any(|d| d.uuid == uuid) {
-            return;
+        if changed {
+            self.save(st);
         }
-        let label = noted_email(self.data_dir(), &uuid).unwrap_or_else(|| format!("Account {}", &uuid[..8]));
-        st.desktop.push(DesktopAccount { uuid, label: label.clone(), auto: false });
-        self.log(st, format!("Claude Desktop: added {label} (signed in now)"));
-        self.save(st);
     }
 }
 

@@ -127,6 +127,9 @@ impl App {
                     return Err(text::STILL_READING.into());
                 }
             }
+            // A copy of the login and every saved account's tokens, as they are on disk
+            // now, before anything is written over (login_backup.rs).
+            self.backup_cli_login(now())?;
             self.write_live(&acc.creds)?;
         }
         if !self.demo {

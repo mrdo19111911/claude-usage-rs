@@ -70,7 +70,7 @@ function renderSides() {
     return;
   }
   const deskOpts = accountRows().filter(r => !(r.d && r.d.signedIn)).map(({ a, d }) => {
-    const email = (a && a.email) || (d && (d.email || d.label)) || '';
+    const email = accountName(a, d);
     if (d && d.hasSignIn && !d.signInExpired) return [`dswitch:${d.uuid}`, email + usageHint(a ? a.usage : d.usage)];
     return [`dfirst:${email}`, email + (d && d.signInExpired ? ' · sign-in expired: sign in again' : ' · first time: sign in once')];
   });
@@ -86,5 +86,5 @@ function renderSides() {
     return;
   }
   $('#sideCode').innerHTML = codeSide();
-  $('#sideDesk').innerHTML = side('desk', 'Claude Desktop', 'Signs in separately', dcur && (dcur.email || dcur.label), sideBody(da, dcur && dcur.usage, now), ...desk);
+  $('#sideDesk').innerHTML = side('desk', 'Claude Desktop', 'Signs in separately', dcur && deskName(dcur), sideBody(da, dcur && dcur.usage, now), ...desk);
 }
