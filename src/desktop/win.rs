@@ -5,6 +5,7 @@ use std::os::windows::ffi::OsStringExt;
 use std::path::PathBuf;
 use std::process::Command;
 use std::thread::sleep;
+use crate::util::ran_ok;
 use std::time::{Duration, Instant};
 use windows_sys::Win32::Foundation::{CloseHandle, HWND, INVALID_HANDLE_VALUE, LPARAM, WPARAM};
 use windows_sys::Win32::System::Diagnostics::ToolHelp::{CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W, TH32CS_SNAPPROCESS};
@@ -174,23 +175,5 @@ impl super::App for RealApp {
             .spawn()
             .is_ok_and(|child| ran_ok(child, START_GRACE));
         if ok { Ok(()) } else { Err(NOT_STARTED.into()) }
-    }
-}
-
-// Whether the helper ended well within `limit`. One that hangs is ended (it is our own
-// PowerShell, not Claude Desktop) and counts as failed: waited on forever, the switch would
-// never end and every later switch would be refused.
-fn ran_ok(mut child: std::process::Child, limit: Duration) -> bool {
-    let end = Instant::now() + limit;
-    loop {
-        match child.try_wait() {
-            Ok(Some(status)) => return status.success(),
-            Ok(None) if Instant::now() < end => sleep(Duration::from_millis(100)),
-            _ => {
-                let _ = child.kill();
-                let _ = child.wait();
-                return false;
-            }
-        }
     }
 }

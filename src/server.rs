@@ -94,7 +94,7 @@ pub(crate) fn handle(app: &Arc<App>, mut rq: tiny_http::Request) {
                     reschedule_parked(&mut st.accounts, now(), &cfg, &mut || r.next_u64());
                 }
                 let s = &mut st.settings;
-                for (key, field) in [("autoSwitch", &mut s.auto_switch), ("autoUpdate", &mut s.auto_update), ("shareDesktopSessions", &mut s.share_desktop_sessions), ("useSoonestReset", &mut s.use_soonest_reset), ("renewDesktop", &mut s.renew_desktop)] {
+                for (key, field) in [("autoSwitch", &mut s.auto_switch), ("autoUpdate", &mut s.auto_update), ("shareDesktopSessions", &mut s.share_desktop_sessions), ("useSoonestReset", &mut s.use_soonest_reset), ("renewDesktop", &mut s.renew_desktop), ("renewCli", &mut s.renew_cli)] {
                     if let Some(v) = body[key].as_bool() {
                         *field = v;
                     }
@@ -141,6 +141,7 @@ pub(crate) fn handle(app: &Arc<App>, mut rq: tiny_http::Request) {
                 // "Check now" on a card: this account's usage now (check-now-button.md).
                 if method == "POST" && parts.get(1) == Some(&"check") {
                     app.poll_account(id, true);
+                    app.renew_cli(true); // only if Claude Code's own has run out (cli-renew.md)
                     app.save(&app.st.lock().unwrap());
                     return Ok((200, app.public_state(), "application/json"));
                 }

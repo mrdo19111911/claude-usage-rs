@@ -148,6 +148,7 @@ impl App {
         for id in ids {
             self.poll_account(&id, force);
         }
+        self.renew_cli(force); // on its own thread, when Claude Code's sign-in has run out
         // Claude CLI's auto-switch, then Claude Desktop's (desktop_auto.rs). On a quiet tick
         // too, once a minute: another account's limit may have reset since the last look
         // (docs/specs/check-schedule.md).

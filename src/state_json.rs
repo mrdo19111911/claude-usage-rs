@@ -9,7 +9,7 @@ impl App {
         // Shown in auto-switch's order (docs/specs/auto-switch-deadline.md).
         let accounts: Vec<Value> = crate::switch::rank::order(&st.accounts, &st.settings, t).into_iter().map(|i| &st.accounts[i]).map(|a| json!({
             "id": a.id, "uuid": a.account_uuid, "email": a.email, "plan": a.plan, "enabled": a.enabled, "nextCheck": a.next_check,
-            "usage": a.usage, "error": a.error, "raw": a.raw,
+            "usage": a.usage, "error": a.error, "raw": a.raw, "renewing": self.cli_renewing(&a.id),
             "history": thin_history(&a.history, t),
         })).collect();
         let desktop_now = self.desktop_dir.as_deref().and_then(desktop::signed_in);

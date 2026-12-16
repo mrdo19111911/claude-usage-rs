@@ -1,6 +1,6 @@
 // Loaded last: drawing, buttons and the load loop.
 // Parts: render, the width watcher (renderCards is in card.js, renderUpdate is in update.js, renderUsageLog in usage_log.js, renderGemini in gemini.js), setState, load, act; #viewToggle, #refresh, #import, #exit onclick;
-// autoSwitch/threshold/weekThreshold/shareDesktopSessions/useSoonestReset/renewDesktop onchange; POLL_IDS onchange (the polling settings); loginUrl, signIn, #cliAdd onclick;
+// autoSwitch/threshold/weekThreshold/shareDesktopSessions/useSoonestReset/renewDesktop/renewCli onchange; POLL_IDS onchange (the polling settings); loginUrl, signIn, #cliAdd onclick;
 // #accts click (✎: renameDesk), #sides click, run (its ✕ removes both logins), renameDesk, #accts change (both switches); load() and the two timers.
 
 function render() { if (!S) return; renderSides(); renderRows(); renderSettings(); renderUpdate(); renderUsageLog(); renderGemini(); }
@@ -26,12 +26,12 @@ $('#exit').onclick = () => {
     document.querySelector('main').innerHTML = '<section class="card"><h2>App stopped</h2><p class="note">Open Smartlog Claude Auto Switch from the Start menu to start it again.</p></section>';
   }).catch(e => alert(e.message));
 };
-for (const id of ['autoSwitch', 'threshold', 'weekThreshold', 'shareDesktopSessions', 'useSoonestReset', 'renewDesktop']) {
+for (const id of ['autoSwitch', 'threshold', 'weekThreshold', 'shareDesktopSessions', 'useSoonestReset', 'renewDesktop', 'renewCli']) {
   $('#' + id).onchange = () => act(api('/api/settings', { method: 'POST', body: JSON.stringify({
     autoSwitch: $('#autoSwitch').checked, threshold: +$('#threshold').value,
     weekThreshold: +$('#weekThreshold').value,
     shareDesktopSessions: $('#shareDesktopSessions').checked, useSoonestReset: $('#useSoonestReset').checked,
-    renewDesktop: $('#renewDesktop').checked }) }));
+    renewDesktop: $('#renewDesktop').checked, renewCli: $('#renewCli').checked }) }));
 }
 // The polling settings, sent together; one the app refuses (out of range, middle >= high) is
 // shown as its message and the saved values come back.

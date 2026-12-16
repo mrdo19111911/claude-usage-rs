@@ -93,3 +93,19 @@ pub(crate) fn open_browser(url: &str) {
     };
 }
 
+// Whether a program we started ended well within `limit`. One that hangs is ended and counts
+// as failed: waited on forever, what started it (a Desktop switch) would never end either.
+pub(crate) fn ran_ok(mut child: std::process::Child, limit: Duration) -> bool {
+    let end = std::time::Instant::now() + limit;
+    loop {
+        match child.try_wait() {
+            Ok(Some(status)) => return status.success(),
+            Ok(None) if std::time::Instant::now() < end => thread::sleep(Duration::from_millis(100)),
+            _ => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return false;
+            }
+        }
+    }
+}

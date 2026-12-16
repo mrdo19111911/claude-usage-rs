@@ -9,6 +9,7 @@ function renderSettings() {
     $('#shareDesktopSessions').checked = s.shareDesktopSessions !== false;
     $('#useSoonestReset').checked = s.useSoonestReset !== false;
     $('#renewDesktop').checked = s.renewDesktop !== false;
+    $('#renewCli').checked = s.renewCli !== false;
     $('#threshold').value = s.threshold;
     $('#weekThreshold').value = s.weekThreshold;
     // The polling settings (check-schedule.md); an older backend sends none.
