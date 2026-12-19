@@ -172,7 +172,8 @@ fn main() {
                 SetStdHandle(h, std::ptr::null_mut());
             }
         }
-        let (state, act) = app.tray_hooks();
+        let (state, act, call) = app.tray_hooks();
+        tray::set_call(call);
         tray::start(state, act, url.clone(), data_dir.clone());
         if !no_open { tray::request_open() } // in its own window (docs/specs/dashboard-window.md)
     }

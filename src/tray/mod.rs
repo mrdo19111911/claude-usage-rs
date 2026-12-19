@@ -22,6 +22,7 @@ mod rows;
 mod sections;
 mod widget;
 mod words;
+pub use dash::set_call;
 pub use events::{changed, request_exit, request_open};
 pub use instance::claim_instance;
 use buttons::*;
@@ -64,6 +65,9 @@ pub enum Act {
     InstallUpdate,
 }
 pub type ActFn = Arc<dyn Fn(Act) -> Result<(), String> + Send + Sync>;
+// A dashboard-window request (method, path, JSON body) as the page makes it: the answer's
+// body or its error. Blocking: call it off the tray thread. Handed over once: set_call.
+pub type CallFn = Arc<dyn Fn(&str, &str, &Value) -> Result<String, String> + Send + Sync>;
 
 const WM_TRAY: u32 = WM_APP + 1;
 // Exit asked from another thread (the dashboard's Exit button): see request_exit.
@@ -96,17 +100,13 @@ const GREEN: u32 = rgb(0x3f, 0xb3, 0x4f);
 const AMBER: u32 = rgb(0xf2, 0xb6, 0x32);
 const RED: u32 = rgb(0xe5, 0x48, 0x4d);
 
-const fn rgb(r: u32, g: u32, b: u32) -> u32 {
-    r | g << 8 | b << 16
-}
+const fn rgb(r: u32, g: u32, b: u32) -> u32 { r | g << 8 | b << 16 }
 
 fn level(u: i64) -> u32 {
     if u >= 97 { RED } else if u >= 70 { AMBER } else { GREEN }
 }
 
-fn wide(s: &str) -> Vec<u16> {
-    s.encode_utf16().chain(Some(0)).collect()
-}
+fn wide(s: &str) -> Vec<u16> { s.encode_utf16().chain(Some(0)).collect() }
 
 // ---------- The tray thread ----------
 

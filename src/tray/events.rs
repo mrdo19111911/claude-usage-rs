@@ -78,7 +78,7 @@ pub(super) fn closing(msg: u32, wp: WPARAM) -> Option<Closing> {
     }
 }
 
-// In its own window (dash.rs); in the browser when that cannot be made (no WebView2).
+// In its own window, drawn by the app (dash.rs); in the browser when Windows cannot make it.
 pub(super) fn open_dashboard() {
     let (url, file) = ui(|u| (u.url.clone(), u.file.clone()));
     if !dash::open(&url, &file) {
@@ -173,14 +173,16 @@ pub fn changed() {
 }
 
 pub(super) unsafe fn refresh() {
-    let state = ui(|u| u.state.clone());
-    let m = model(&state());
+    // One state for the tray and the dashboard's window.
+    let json = ui(|u| u.state.clone())();
+    let m = model(&json);
     SetTimer(ui(|u| u.msg), TIMER_REFRESH, tick_ms(m.desk_switching), None);
     // An exit asked during a Desktop switch: the switch is done now.
     if exit_step(ui(|u| u.exit_pending), m.desk_switching) == ExitStep::Now {
         exit();
     }
     ui(|u| u.model = m);
+    dash::refresh(&json);
     update_icon(false);
     for (w, visible) in ui(|u| [(u.hover, true), (u.pinned, u.pin_on)]) {
         if visible && IsWindowVisible(w) != 0 {

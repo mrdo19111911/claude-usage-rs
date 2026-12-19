@@ -1,6 +1,6 @@
 [package]
 name = "scas"
-version = "1.8.1"
+version = "2.0.0"
 edition = "2021"
 
 [dependencies]
@@ -21,8 +21,6 @@ embed-resource = "3"
 
 # Closing and finding Claude Desktop for a desktop switch.
 [target.'cfg(windows)'.dependencies]
-# The dashboard in its own window (docs/specs/dashboard-window.md).
-wry = "0.57.2"
 windows-sys = { version = "0.61", features = [
     "Win32_Foundation",
     "Win32_UI_Controls",

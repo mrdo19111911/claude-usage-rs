@@ -6,7 +6,8 @@
 // Parts: GEM_WATCH_MS, gemPoll, gemIsOpen, gemSess, gemStart, gemRenew, gemNoWatch, gemLine,
 // gemWatch, gemTick, gemWatched, openGemDlg, gemCannot, gemTimeUp, gemDlgSync, gemLineFor,
 // gemStop, gemErr, gemBusy, gemDone, gemClear; #gemAdd #gemShow #gemCancel #gemDone onclick,
-// #gemKey keydown, #gemPaste toggle, #gemDlg close/cancel, window pagehide/pageshow.
+// #gemKey keydown, #gemPaste toggle, #gemDlg close/cancel, window pagehide/pageshow; the
+// #gemini address (from the app's window) opens the dialog at load.
 
 const GEM_WATCH_MS = 10 * 60e3;   // the help page's "10 minutes at most", from opening
 let gemPoll = 0;          // the 1 s timer while the dialog is open
@@ -153,3 +154,10 @@ $('#gemDlg').addEventListener('cancel', gemStop);
 window.addEventListener('pagehide', () => { if (gemIsOpen) gemWatch(false, true).catch(() => {}); });
 // Back from the back/forward cache: the watch was stopped above, so the dialog goes too.
 window.addEventListener('pageshow', e => { if (e.persisted) $('#gemDlg').close(); });
+
+// The app's own window sends the user to /#gemini for this guide (its pictures are here):
+// opened at once; the hash goes, so a reload does not open it again.
+if (location.hash === '#gemini') {
+  history.replaceState(null, '', location.pathname + location.search);
+  openGemDlg();
+}

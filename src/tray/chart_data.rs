@@ -24,9 +24,28 @@ pub(super) fn span(reset: Option<i64>, now: i64, len: i64) -> (i64, i64) {
 // The vertical lines in (start, end]: each whole hour (5-hour), or each local midnight
 // (week), as the dashboard's ticks(); `off` is this computer's offset from UTC in ms.
 pub(super) fn ticks(start: i64, end: i64, week: bool, off: i64) -> Vec<i64> {
+    ticks_by(start, end, week, |_| off)
+}
+
+// As `ticks`, with `off(t)` the offset at each time: each line stays on a whole local hour
+// or midnight across a daylight-saving change (a day 23 or 25 hours long).
+pub(super) fn ticks_by(start: i64, end: i64, week: bool, off: impl Fn(i64) -> i64) -> Vec<i64> {
     let step = if week { 24 * 3_600_000 } else { 3_600_000 };
-    let first = ((start + off).div_euclid(step) + 1) * step - off;
-    (0..).map(|i| first + i * step).take_while(|&t| t <= end).collect()
+    // The whole local step nearest `t`, by its own offset.
+    let snap = |t: i64| {
+        let r = (t + off(t)).rem_euclid(step);
+        if r > step / 2 { t + step - r } else { t - r }
+    };
+    let mut t = snap(((start + off(start)).div_euclid(step) + 1) * step - off(start));
+    let mut out = vec![];
+    while t <= end {
+        if t > start {
+            out.push(t);
+        }
+        // A step on (never back, whatever the offsets say).
+        t = snap(t + step).max(t + step / 2);
+    }
+    out
 }
 
 // (time, %) of one window (week: the weekly column) in [start, now]: 0 at the start when
@@ -59,7 +78,8 @@ pub(super) fn to_xy(pts: &[(i64, i64)], start: i64, end: i64, b: (f32, f32, f32,
         .map(|&(tm, u)| {
             let x = l + ((tm - start) as f64 / len) as f32 * (r - l);
             let y = btm - (u.clamp(0, 100) as f32 / 100.0) * (btm - t);
-            (x.clamp(l, r), y)
+            // max/min, not clamp: a box narrower than nothing (r < l) must not panic.
+            (x.max(l).min(r.max(l)), y)
         })
         .collect()
 }
