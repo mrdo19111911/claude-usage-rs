@@ -8,6 +8,8 @@ const MIN: i64 = 60_000;
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(rename_all = "camelCase", default)]
 pub(crate) struct PollCfg {
+    // Wait by the predicted use (forecast.rs); off: the tiers below (from high_pct both alike).
+    pub(crate) forecast: bool,
     // The account in use: minutes between checks below mid_pct, from it, and from high_pct.
     pub(crate) low_min: u32,
     pub(crate) mid_min: u32,
@@ -24,7 +26,7 @@ pub(crate) struct PollCfg {
 
 impl Default for PollCfg {
     fn default() -> Self {
-        PollCfg { low_min: 15, mid_min: 7, high_min: 2, mid_pct: 50, high_pct: 90, week_high_pct: 98, poll_others: false, idle_min: 10, idle_max: 15 }
+        PollCfg { forecast: true, low_min: 15, mid_min: 7, high_min: 1, mid_pct: 50, high_pct: 90, week_high_pct: 98, poll_others: false, idle_min: 10, idle_max: 15 }
     }
 }
 
@@ -55,6 +57,9 @@ impl PollCfg {
                 *field = v;
             }
         }
+        if let Some(b) = body["forecast"].as_bool() {
+            next.forecast = b;
+        }
         if let Some(b) = body["pollOthers"].as_bool() {
             next.poll_others = b;
         }
@@ -65,16 +70,24 @@ impl PollCfg {
 }
 
 // The wait (ms) after figures showing `five` and `week` %: tiered by the 5-hour % alone; the
-// weekly % only counts from week_high_pct, as the high tier.
+// weekly % only counts from week_high_pct (week_high_ms).
 pub(crate) fn interval_for(five: i64, week: i64, c: &PollCfg) -> i64 {
-    let m = if five >= c.high_pct as i64 || week >= c.week_high_pct as i64 {
+    let m = if five >= c.high_pct as i64 {
         c.high_min
+    } else if week >= c.week_high_pct as i64 {
+        return week_high_ms(c);
     } else if five >= c.mid_pct as i64 {
         c.mid_min
     } else {
         c.low_min
     };
     m as i64 * MIN
+}
+
+// The wait from week_high_pct: as the high tier but 2 min at least. A week stays there for
+// days, and Anthropic refuses a check a minute kept up (docs/specs/check-forecast.md).
+pub(crate) fn week_high_ms(c: &PollCfg) -> i64 {
+    c.high_min.max(2) as i64 * MIN
 }
 
 // A random wait (ms) for an account not in use, uniform in [idle_min, idle_max] minutes.

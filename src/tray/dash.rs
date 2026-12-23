@@ -12,6 +12,7 @@ mod spot;
 mod act;
 #[allow(dead_code)]
 mod chart;
+mod load;
 #[allow(dead_code)]
 mod model;
 #[allow(dead_code)]

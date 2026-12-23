@@ -168,6 +168,8 @@ pub(crate) struct UiState {
     pub(crate) renaming: Option<String>,
     // The sign-in page opened from here last (the summary's "Open it" link).
     pub(crate) login_url: Option<String>,
+    // This computer's load (load.rs), read every 2 s.
+    pub(crate) load: super::load::Load,
     // Exit done: only the "App stopped" card is left.
     pub(crate) stopped: bool,
 }

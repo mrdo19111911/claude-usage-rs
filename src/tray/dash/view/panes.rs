@@ -36,7 +36,12 @@ fn pane(f: &mut Frame, m: &DashModel, a: &Acct, u: &AcctUse, which: Which, l: i3
     let chips_w: i32 = chips[..n].iter().map(|c| c.0 + f.px(8)).sum();
     let chip_h = chips[..n].iter().map(|c| c.1).max().unwrap_or(0);
     // pane-l: one line, cut with "…" when the pane is too narrow.
-    let (left, rest) = pane_left(w, now);
+    let (mut left, rest) = pane_left(w, now);
+    let mut u_now = eff_win(w, now).u;
+    let mut tip = None;
+    if let Some((e, s, t)) = pane_est(a, now).filter(|_| !week) {
+        (u_now, left, tip) = (e, s, Some(t));
+    }
     let lw = txt_w(f, &left, LEFT_B);
     let rest_w = txt_w(f, &rest, TIP);
     let pl_w = (lw + rest_w).min(r - l);
@@ -50,13 +55,16 @@ fn pane(f: &mut Frame, m: &DashModel, a: &Acct, u: &AcctUse, which: Which, l: i3
             let cy = at[0].1 + (sz[0].1 - chips[i].1) / 2;
             x = chip(f, x + f.px(8), cy, s, &CHIP_PANE, now).r;
         }
-        let x = txt(f, at[1].0, at[1].1, &left, LEFT_B, tone(eff_win(w, now).u));
+        let x = txt(f, at[1].0, at[1].1, &left, LEFT_B, tone(u_now));
         if lw + rest_w > pl_w {
             let cut = f.fitted(&rest, TIP, pl_w - lw);
             txt(f, x, at[1].1, &cut, TIP, MUTE);
         } else {
             txt(f, x, at[1].1, &rest, TIP, MUTE);
         }
+    }
+    if tip.is_some() && !f.dry && f.shown(y, row_b) {
+        f.hit(Rect::xywh(at[1].0, at[1].1, pl_w, lh(f, TIP)), Target::None, tip);
     }
     let ct = row_b + f.px(2);
     let ch = chart::height_for(f, r - l);

@@ -77,6 +77,8 @@ pub(crate) struct Acct {
     pub(crate) enabled: bool,
     pub(crate) next_check: i64,
     pub(crate) usage: Option<AcctUse>,
+    // The 5-hour % predicted since the last check (docs/specs/check-forecast.md).
+    pub(crate) estimate: Option<i64>,
     pub(crate) error: Option<String>,
     // Anthropic's last answer, for the technical details.
     pub(crate) raw: Value,
@@ -131,6 +133,8 @@ pub(crate) struct Prefs {
     pub(crate) use_soonest_reset: bool,
     pub(crate) renew_desktop: bool,
     pub(crate) renew_cli: bool,
+    // Checks wait by the predicted use (docs/specs/check-forecast.md).
+    pub(crate) forecast: bool,
     pub(crate) low_min: i64,
     pub(crate) mid_min: i64,
     pub(crate) high_min: i64,

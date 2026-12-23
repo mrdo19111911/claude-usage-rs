@@ -35,7 +35,7 @@ for (const id of ['autoSwitch', 'threshold', 'weekThreshold', 'shareDesktopSessi
 }
 // The polling settings, sent together; one the app refuses (out of range, middle >= high) is
 // shown as its message and the saved values come back.
-const POLL_IDS = ['lowMin', 'midMin', 'highMin', 'midPct', 'highPct', 'weekHighPct', 'pollOthers', 'idleMin', 'idleMax'];
+const POLL_IDS = ['forecast', 'lowMin', 'midMin', 'highMin', 'midPct', 'highPct', 'weekHighPct', 'pollOthers', 'idleMin', 'idleMax'];
 for (const id of POLL_IDS) {
   $('#' + id).onchange = () => {
     const body = {};

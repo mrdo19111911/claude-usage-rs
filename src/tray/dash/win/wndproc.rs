@@ -62,6 +62,7 @@ pub(crate) unsafe extern "system" fn dash_proc(h: HWND, msg: u32, wp: WPARAM, lp
                 with(|d| d.missed = true);
             }
             TIMER_STATE => jobs::fetch(h),
+            TIMER_LOAD if IsIconic(h) == 0 => loads::ask(),
             TIMER_TIP => pointer::on_rest(h),
             TIMER_COPIED => {
                 KillTimer(h, TIMER_COPIED);
@@ -72,6 +73,7 @@ pub(crate) unsafe extern "system" fn dash_proc(h: HWND, msg: u32, wp: WPARAM, lp
         WM_CTLCOLOREDIT => return boxes::colour(wp as HDC),
         WM_DASH_STATE => jobs::on_state(h),
         WM_DASH_DONE => jobs::on_done(h),
+        WM_DASH_LOAD => loads::on_load(h),
         WM_DASH_EDIT => keys::on_edit(h, wp, lp as HWND),
         // What is typed in a box is saved first, as leaving it would.
         WM_CLOSE => {

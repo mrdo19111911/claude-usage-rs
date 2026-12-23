@@ -86,7 +86,7 @@ impl App {
                 a.history.retain(|p| p.0 > t - 8 * 24 * HOUR);
                 a.history.push((t, five.u, week.u));
                 let u = Usage { five, week, fetched_at: t, scoped: to_scoped(&j) };
-                a.next_check = next_check_at(&u, in_use || is_live, t, &cfg, &mut || rng_for(id).next_u64());
+                a.next_check = next_check_at(&u, in_use || is_live, t, &past_of(a), &cfg, &mut || rng_for(id).next_u64());
                 a.usage = Some(u);
                 logged = usage_log::figures(a, active_now);
                 a.error = None;

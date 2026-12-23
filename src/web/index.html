@@ -116,8 +116,11 @@
       <label><input type="checkbox" id="renewCli"> Keep Claude Code's sign-in renewed (when it runs out, Claude Code sends "hi", hidden; this also starts the 5-hour window)</label>
     </div>
     <div class="settings" style="margin-top:10px">
-      <label>Check the account in use every <input type="number" id="lowMin" min="1" max="120"> min below <input type="number" id="midPct" min="1" max="100">% use,</label>
-      <label>every <input type="number" id="midMin" min="1" max="120"> min from there, and every <input type="number" id="highMin" min="1" max="120"> min from <input type="number" id="highPct" min="1" max="100">% of the 5-hour limit, or when weekly use reaches <input type="number" id="weekHighPct" min="1" max="100">%</label>
+      <label><input type="checkbox" id="forecast"> Predict use between checks: fewer checks while there is room, more near the limit</label>
+    </div>
+    <div class="settings" style="margin-top:10px">
+      <label>Check the account in use every <input type="number" id="highMin" min="1" max="120"> min from <input type="number" id="highPct" min="1" max="100">% of the 5-hour limit, or when weekly use reaches <input type="number" id="weekHighPct" min="1" max="100">% (then 2 min at least)</label>
+      <label>Before that, with prediction off: every <input type="number" id="lowMin" min="1" max="120"> min below <input type="number" id="midPct" min="1" max="100">% use, and every <input type="number" id="midMin" min="1" max="120"> min from there</label>
     </div>
     <details class="adv" id="advPoll">
     <summary>Advanced settings</summary>
@@ -142,7 +145,7 @@
       <span><b>Usage log</b> <span class="note" id="logStatus"></span></span>
       <a class="btn" id="logExport" download hidden>Export</a>
     </div>
-    <p class="note">Add an account: click <b>+ Add account</b> above and sign in on the page that opens in your browser. The account Claude Code uses now stays as it is. It shows up here by itself within ~10 s. Repeat for each account. Accounts with "allow auto-switch" off are skipped.<br>The account in use is checked every 15 minutes, every 7 minutes from 50% of the 5-hour limit and every 2 minutes from 90%. The weekly limit is ignored until it reaches 98%, then the account is checked every 2 minutes. You can change all of this in Settings. Other accounts are checked only when you press Check now, unless you turn on checking them in Advanced settings. A used-up account is checked again after it resets.</p>
+    <p class="note">Add an account: click <b>+ Add account</b> above and sign in on the page that opens in your browser. The account Claude Code uses now stays as it is. It shows up here by itself within ~10 s. Repeat for each account. Accounts with "allow auto-switch" off are skipped.<br>The app predicts how fast the account in use fills up and checks it again in time, at most 20 minutes later; from 90% of the 5-hour limit it checks every minute, from 98% of the weekly one every 2 minutes. A 5-hour figure with ~ in front is an estimate until the next check. You can change this in Settings; with prediction off, it checks every 15 minutes, and every 7 minutes from 50%. Other accounts are checked only when you press Check now, unless you turn on checking them in Advanced settings. A used-up account is checked again after it resets.</p>
     <ul class="events" id="events"></ul>
     <details style="margin-top:12px"><summary class="note" style="cursor:pointer">Technical details for support (no passwords shown)</summary><pre id="diag" class="note" style="white-space:pre-wrap;font-size:12.5px"></pre></details>
     </details>

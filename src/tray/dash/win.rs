@@ -20,6 +20,7 @@ mod click;
 mod clip;
 mod jobs;
 mod keys;
+mod loads;
 mod pointer;
 mod scroll;
 mod wndproc;
@@ -32,10 +33,13 @@ const TIMER_TICK: usize = 1;
 const TIMER_STATE: usize = 2;
 const TIMER_TIP: usize = 3;
 const TIMER_COPIED: usize = 4;
+// This computer's load, every 2 s (loads.rs).
+const TIMER_LOAD: usize = 5;
 // Posted from worker threads and the input boxes.
 const WM_DASH_STATE: u32 = WM_APP + 20;
 const WM_DASH_DONE: u32 = WM_APP + 21;
 const WM_DASH_EDIT: u32 = WM_APP + 22;
+const WM_DASH_LOAD: u32 = WM_APP + 23;
 
 // What the open window keeps between messages.
 pub(super) struct Dash {
@@ -121,6 +125,7 @@ pub(super) unsafe fn begin(h: HWND, url: &str, file: PathBuf) {
     SetTimer(h, TIMER_TICK, 1_000, None);
     SetTimer(h, TIMER_STATE, 10_000, None);
     jobs::begin(h);
+    loads::begin(h);
 }
 
 // The window is going (WM_DESTROY): everything it holds is freed, its fonts too.
@@ -135,6 +140,7 @@ unsafe fn end(h: HWND) {
     }
     WIN.with(|w| w.set(ptr::null_mut()));
     jobs::end();
+    loads::end(h);
     ui::release();
 }
 

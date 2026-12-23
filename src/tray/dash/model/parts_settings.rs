@@ -19,7 +19,7 @@ use Bit::{Check as C, Field as F, Note as N, Text as T};
 
 // The card's rows (each a list of labels, each label a line of pieces), then under
 // "Advanced settings" its own row, as index.html has them.
-pub(crate) const SETTINGS_ROWS: [&[&[Bit]]; 6] = [
+pub(crate) const SETTINGS_ROWS: [&[&[Bit]]; 7] = [
     &[
         &[C("autoSwitch"), T("Auto-switch")],
         &[T("Switch Claude Code when 5-hour use reaches "), F("threshold"), T("%")],
@@ -30,9 +30,10 @@ pub(crate) const SETTINGS_ROWS: [&[&[Bit]]; 6] = [
     &[&[C("shareDesktopSessions"), T("Keep the same Claude Code chat list in Claude Desktop on every account")]],
     &[&[C("renewDesktop"), T("Keep saved Claude Desktop sign-ins from expiring (at 4:00 a.m. it switches Desktop briefly, then back)")]],
     &[&[C("renewCli"), T("Keep Claude Code's sign-in renewed (when it runs out, Claude Code sends \"hi\", hidden; this also starts the 5-hour window)")]],
+    &[&[C("forecast"), T("Predict use between checks: fewer checks while there is room, more near the limit")]],
     &[
-        &[T("Check the account in use every "), F("lowMin"), T(" min below "), F("midPct"), T("% use,")],
-        &[T("every "), F("midMin"), T(" min from there, and every "), F("highMin"), T(" min from "), F("highPct"), T("% of the 5-hour limit, or when weekly use reaches "), F("weekHighPct"), T("%")],
+        &[T("Check the account in use every "), F("highMin"), T(" min from "), F("highPct"), T("% of the 5-hour limit, or when weekly use reaches "), F("weekHighPct"), T("% (then 2 min at least)")],
+        &[T("Before that, with prediction off: every "), F("lowMin"), T(" min below "), F("midPct"), T("% use, and every "), F("midMin"), T(" min from there")],
     ],
 ];
 
@@ -42,7 +43,7 @@ pub(crate) const SETTINGS_ADV_ROW: &[&[Bit]] = &[
 ];
 
 // The number boxes, in the page's order.
-pub(crate) const FIELDS: [&str; 10] = ["threshold", "weekThreshold", "lowMin", "midPct", "midMin", "highMin", "highPct", "weekHighPct", "idleMin", "idleMax"];
+pub(crate) const FIELDS: [&str; 10] = ["threshold", "weekThreshold", "highMin", "highPct", "weekHighPct", "lowMin", "midPct", "midMin", "idleMin", "idleMax"];
 
 // A number box's text in the settings `p` ("95"; the window shows Outbox::shown's).
 pub(crate) fn field_text(p: &Prefs, key: &str) -> String {

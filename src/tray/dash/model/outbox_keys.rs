@@ -37,6 +37,7 @@ pub(super) fn put_pref(p: &mut Prefs, key: &str, v: &Value) {
             "useSoonestReset" => p.use_soonest_reset = b,
             "renewDesktop" => p.renew_desktop = b,
             "renewCli" => p.renew_cli = b,
+            "forecast" => p.forecast = b,
             "pollOthers" => p.poll_others = b,
             _ => {}
         }

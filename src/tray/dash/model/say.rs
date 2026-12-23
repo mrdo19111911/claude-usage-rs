@@ -110,6 +110,8 @@ pub(crate) const SETTINGS: &str = "Settings";
 pub(crate) const EXIT: &str = "Exit";
 pub(crate) const EXIT_TIP: &str = "Close the app and take its icon out of the tray";
 pub(crate) const DESK_AT: &str = "Claude Desktop switches at 98% of either (it restarts)";
+// Before the last check's "43% left", over an estimate.
+pub(crate) const ESTIMATED: &str = "Estimated; last check ";
 pub(crate) const ADVANCED_SETTINGS: &str = "Advanced settings";
 pub(crate) const UPDATES: &str = "Updates";
 // "· version 1.8.1" ("?" with none).
@@ -127,7 +129,7 @@ pub(crate) const EXPORT: &str = "Export";
 pub(crate) const ADV_NOTE: [&str; 3] = [
     "Add an account: click ",
     " above and sign in on the page that opens in your browser. The account Claude Code uses now stays as it is. It shows up here by itself within ~10 s. Repeat for each account. Accounts with \"allow auto-switch\" off are skipped.",
-    "The account in use is checked every 15 minutes, every 7 minutes from 50% of the 5-hour limit and every 2 minutes from 90%. The weekly limit is ignored until it reaches 98%, then the account is checked every 2 minutes. You can change all of this in Settings. Other accounts are checked only when you press Check now, unless you turn on checking them in Advanced settings. A used-up account is checked again after it resets.",
+    "The app predicts how fast the account in use fills up and checks it again in time, at most 20 minutes later; from 90% of the 5-hour limit it checks every minute, from 98% of the weekly one every 2 minutes. A 5-hour figure with ~ in front is an estimate until the next check. You can change this in Settings; with prediction off, it checks every 15 minutes, and every 7 minutes from 50%. Other accounts are checked only when you press Check now, unless you turn on checking them in Advanced settings. A used-up account is checked again after it resets.",
 ];
 pub(crate) const ADV_NOTE_BOLD: &str = "+ Add account";
 pub(crate) const DIAG_TITLE: &str = "Technical details for support (no passwords shown)";

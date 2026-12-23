@@ -86,7 +86,7 @@ pub(super) unsafe fn keep_tips(h: HWND) {
 }
 
 // Asks for a repaint of page rects `rs` only (page px; `top`: the scroll).
-unsafe fn invalidate_page(h: HWND, top: i32, rs: &[Rect]) {
+pub(super) unsafe fn invalidate_page(h: HWND, top: i32, rs: &[Rect]) {
     for r in rs {
         let rc = RECT { left: r.l, top: r.t - top, right: r.r, bottom: r.b - top };
         InvalidateRect(h, &rc, FALSE);

@@ -13,7 +13,8 @@ function renderSettings() {
     $('#threshold').value = s.threshold;
     $('#weekThreshold').value = s.weekThreshold;
     // The polling settings (check-schedule.md); an older backend sends none.
-    for (const [id, d] of [['lowMin', 15], ['midMin', 7], ['highMin', 2], ['midPct', 50], ['highPct', 90], ['weekHighPct', 98],['idleMin', 10], ['idleMax', 15]]) $('#' + id).value = s[id] ?? d;
+    for (const [id, d] of [['lowMin', 15], ['midMin', 7], ['highMin', 1], ['midPct', 50], ['highPct', 90], ['weekHighPct', 98],['idleMin', 10], ['idleMax', 15]]) $('#' + id).value = s[id] ?? d;
+    $('#forecast').checked = s.forecast !== false;
     $('#pollOthers').checked = s.pollOthers === true;
   }
   $('#events').innerHTML = S.events.map(e => `<li>${hhmm(e.t)} — ${esc(e.msg)}</li>`).join('');

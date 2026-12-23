@@ -4,6 +4,11 @@
 use crate::switch::rank::{usage_now, K};
 use crate::*;
 
+// Checking less by predicting use (docs/specs/check-forecast.md).
+#[path = "forecast.rs"]
+pub(crate) mod forecast;
+pub(crate) use forecast::Past;
+
 const MIN: i64 = 60_000;
 // How long a parked account waiting for a sign-in refresh is left alone (idle-refresh.md).
 pub(crate) const WAIT_REFRESH_MS: i64 = 10 * MIN;
@@ -20,21 +25,27 @@ pub(crate) fn nearness(u: &Usage) -> f64 {
 
 // After figures `u` fetched at `t`. A window at 100% cannot change until it resets: no
 // question before then (plus a minute, so Anthropic has reset it). Else in use: by the
-// 5-hour % (the weekly one only from its high mark; poll_config.rs); not in use: a random wait, or never when
+// pace of its `past` checks (forecast.rs), or with `forecast` off by the 5-hour % alone
+// (the weekly one only from its high mark; poll_config.rs); not in use: a random wait, or never when
 // other accounts are not asked about. `rng` draws the random wait.
-pub(crate) fn next_check_at(u: &Usage, in_use: bool, t: i64, cfg: &PollCfg, rng: &mut dyn FnMut() -> u64) -> i64 {
+pub(crate) fn next_check_at(u: &Usage, in_use: bool, t: i64, past: &Past, cfg: &PollCfg, rng: &mut dyn FnMut() -> u64) -> i64 {
     let full = [&u.five, &u.week].into_iter().filter(|w| w.u >= 100).filter_map(|w| w.resets_at).max();
     if let Some(r) = full.filter(|r| *r > t) {
         return r + MIN;
     }
     if in_use {
-        return t + interval_for(u.five.u, u.week.u, cfg);
+        let wait = if cfg.forecast { forecast::wait_ms(u, past, t, cfg) } else { interval_for(u.five.u, u.week.u, cfg) };
+        return t + forecast::wary(wait, past.slow_until, t);
     }
     if cfg.poll_others {
         t + idle_interval(cfg, rng)
     } else {
         t + NEVER_MS
     }
+}
+
+pub(crate) fn past_of(a: &Account) -> Past<'_> {
+    Past { history: &a.history, slow_until: a.slow_until }
 }
 
 // Whether the account is asked now: Check now (`force`) asks all; else its time has come
@@ -81,7 +92,7 @@ pub(crate) fn mark_in_use(v: &mut [Account], active: Option<&str>, desk: Option<
         a.in_use = on;
         if a.error.is_none() {
             if let Some(u) = usage_now(a, t) {
-                a.next_check = next_check_at(&u, on, u.fetched_at, cfg, rng).max(a.slow_until);
+                a.next_check = next_check_at(&u, on, u.fetched_at, &past_of(a), cfg, rng).max(a.slow_until);
             }
         }
     }
@@ -92,7 +103,7 @@ pub(crate) fn mark_in_use(v: &mut [Account], active: Option<&str>, desk: Option<
 pub(crate) fn reschedule_parked(v: &mut [Account], t: i64, cfg: &PollCfg, rng: &mut dyn FnMut() -> u64) {
     for a in v.iter_mut().filter(|a| !a.in_use && a.error.is_none()) {
         if let Some(u) = usage_now(a, t) {
-            a.next_check = next_check_at(&u, false, t, cfg, rng).max(a.slow_until);
+            a.next_check = next_check_at(&u, false, t, &past_of(a), cfg, rng).max(a.slow_until);
         }
     }
 }

@@ -77,7 +77,7 @@ pub(crate) fn confirm(a: &DashAct, m: &DashModel) -> Option<String> {
 // The settings the page sends together (main.js): the switch group, the polling group
 // (check-schedule.md), and autoUpdate alone (update.js).
 pub(crate) const SWITCH_KEYS: [&str; 7] = ["autoSwitch", "threshold", "weekThreshold", "shareDesktopSessions", "useSoonestReset", "renewDesktop", "renewCli"];
-pub(crate) const POLL_KEYS: [&str; 9] = ["lowMin", "midMin", "highMin", "midPct", "highPct", "weekHighPct", "pollOthers", "idleMin", "idleMax"];
+pub(crate) const POLL_KEYS: [&str; 10] = ["forecast", "lowMin", "midMin", "highMin", "midPct", "highPct", "weekHighPct", "pollOthers", "idleMin", "idleMax"];
 
 // A setting's value in `p`, as its box or checkbox shows it (settings.js).
 pub(crate) fn setting_value(p: &Prefs, key: &str) -> Value {
@@ -90,6 +90,7 @@ pub(crate) fn setting_value(p: &Prefs, key: &str) -> Value {
         "renewDesktop" => p.renew_desktop.into(),
         "renewCli" => p.renew_cli.into(),
         "autoUpdate" => p.auto_update.into(),
+        "forecast" => p.forecast.into(),
         "lowMin" => p.low_min.into(),
         "midMin" => p.mid_min.into(),
         "highMin" => p.high_min.into(),

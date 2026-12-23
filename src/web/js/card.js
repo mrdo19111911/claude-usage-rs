@@ -72,9 +72,11 @@ function who(a, d) {
 }
 
 // What is left of a window, for its title row: "57% left · in 1d 14h" (the clock time is
-// under the chart's axis), in the bar colours.
-function paneLeft(w) {
-  return `<span class="pane-l"><b style="color:${color(w.u)}">${100 - w.u}% left</b> · ${w.resetsAt ? 'in ' + timeLeft(w.resetsAt) : 'no use yet'}</span>`;
+// under the chart's axis), in the bar colours. `est`: the % predicted since the last check
+// ("~37% left", docs/specs/check-forecast.md), not once the window has reset.
+function paneLeft(w, est) {
+  const e = est != null && w.resetsAt, u = e ? est : w.u;
+  return `<span class="pane-l"${e ? ` title="Estimated; last check ${100 - w.u}% left"` : ''}><b style="color:${color(u)}">${e ? '~' : ''}${100 - u}% left</b> · ${w.resetsAt ? 'in ' + timeLeft(w.resetsAt) : 'no use yet'}</span>`;
 }
 
 // One window: its title row (the name, weekly with the model chips, and what is left),
@@ -85,7 +87,7 @@ function pane(a, k, now, W, at = 'cards') {
   const c = winChart(a, k, now, W);
   charts[`${at}${a.id}:${k}`] = c;
   const w = effWin(k === 1 ? a.usage.five : a.usage.week);
-  return `<div class="pane"><div class="pane-t"><span class="pane-n">${k === 1 ? '5-hour' : 'Weekly'}${k === 2 ? chips(a.usage) : ''}</span>${paneLeft(w)}</div>${c.svg}<div class="tip"></div></div>`;
+  return `<div class="pane"><div class="pane-t"><span class="pane-n">${k === 1 ? '5-hour' : 'Weekly'}${k === 2 ? chips(a.usage) : ''}</span>${paneLeft(w, k === 1 ? a.estimate : null)}</div>${c.svg}<div class="tip"></div></div>`;
 }
 
 // Table view: the figures of the weekly window, newest first.

@@ -1,4 +1,5 @@
-// The dashboard page, drawn (index.html and its js): the top bar, "In use now", the account
+// The dashboard page, drawn (index.html and its js): the top bar, this computer's load (not
+// on the page: machine-load.md), "In use now", the account
 // cards, the Gemini card, Settings; or only "App stopped". Every part is a function
 // fn(&mut Frame, &DashModel, &UiState, y) -> y, as tray/sections.rs. Sizes are style.css's
 // (CSS px, scaled by f.px); colours the solid ones (glass.css's blur and glow left out).
@@ -13,6 +14,7 @@ mod card;
 mod controls;
 mod gemini;
 mod kit;
+mod load;
 mod login_box;
 mod panes;
 mod settings;
@@ -27,6 +29,7 @@ use bars::*;
 use card::*;
 use controls::*;
 use kit::*;
+pub(crate) use load::load_at;
 use login_box::*;
 use panes::*;
 use side_panel::*;
@@ -45,11 +48,12 @@ pub(crate) fn page(f: &mut Frame, m: &DashModel, ui: &UiState) -> i32 {
     let top = f.px(20);
     if ui.stopped {
         TOP_BAR_H.with(|c| c.set(0));
+        load::forget();
         return stopped::card(f, m, ui, top) + f.px(48);
     }
     let h = f.measure(|f| top::bar(f, m, ui, 0));
     TOP_BAR_H.with(|c| c.set(h));
-    let y = top + h + f.px(18);
+    let y = load::card(f, &ui.load, top + h + f.px(18));
     let y = sides::part(f, m, ui, y);
     let y = accounts::part(f, m, ui, y);
     let mut y = gemini::part(f, m, ui, y);

@@ -25,6 +25,14 @@ pub(crate) fn pane_left(w: &UseWin, now: i64) -> (String, String) {
     (format!("{}% left", 100 - e.u), rest)
 }
 
+// The 5-hour pane's while a check is predicted (card.js paneLeft): the % expected now, for its
+// colour, "~37% left" and its tooltip; None: no estimate, or the window has reset since.
+pub(crate) fn pane_est(a: &Acct, now: i64) -> Option<(i64, String, String)> {
+    let (e, w) = (a.estimate?, eff_win(&a.usage.as_ref()?.five, now));
+    w.resets_at?;
+    Some((e, format!("~{}% left", 100 - e), format!("{}{}% left", say::ESTIMATED, 100 - w.u)))
+}
+
 // A model chip's tooltip ("Fable weekly limit · resets in …"); its words are "Fable 33%".
 pub(crate) fn chip_tip(s: &Scoped, now: i64) -> String {
     match s.resets_at {

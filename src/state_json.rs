@@ -9,6 +9,7 @@ impl App {
         // Shown in auto-switch's order (docs/specs/auto-switch-deadline.md).
         let accounts: Vec<Value> = crate::switch::rank::order(&st.accounts, &st.settings, t).into_iter().map(|i| &st.accounts[i]).map(|a| json!({
             "id": a.id, "uuid": a.account_uuid, "email": a.email, "plan": a.plan, "enabled": a.enabled, "nextCheck": a.next_check,
+            "estimate": estimate_of(a, &st.settings.poll, t),
             "usage": a.usage, "error": a.error, "raw": a.raw, "renewing": self.cli_renewing(&a.id),
             "history": thin_history(&a.history, t),
         })).collect();
@@ -61,6 +62,13 @@ impl App {
         })
         .to_string()
     }
+}
+
+// The 5-hour % predicted since the last check (docs/specs/check-forecast.md), for an account
+// in use without an error; only shown: auto-switch and the log keep the real figures.
+pub(crate) fn estimate_of(a: &Account, cfg: &PollCfg, t: i64) -> Option<i64> {
+    let u = a.usage.as_ref().filter(|_| cfg.forecast && a.in_use && a.error.is_none())?;
+    forecast::estimate(u, &past_of(a), t)
 }
 
 pub(crate) fn demo_state(app: &App) -> State {

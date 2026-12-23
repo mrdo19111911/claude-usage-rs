@@ -1,6 +1,6 @@
 // Loading state.json at start without losing it (docs/specs/state-load.md): a file that
 // does not read is moved aside, never written over; one that cannot be read stops the start.
-// Parts: Loaded, load, kept_note, App::load_saved.
+// Parts: Loaded, load, upgraded, kept_note, App::load_saved.
 
 use crate::*;
 use std::path::{Path, PathBuf};
@@ -18,7 +18,7 @@ pub(crate) fn load(path: &Path, stamp: i64) -> Result<Loaded, String> {
         Err(e) => return Err(format!("{} could not be read: {e}", path.display())),
     };
     match serde_json::from_str(&text) {
-        Ok(s) => Ok(Loaded::Read(s)),
+        Ok(s) => Ok(Loaded::Read(upgraded(s, &text))),
         Err(why) => {
             let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
             let aside = path.with_file_name(format!("{name}.unreadable-{stamp}"));
@@ -26,6 +26,25 @@ pub(crate) fn load(path: &Path, stamp: i64) -> Result<Loaded, String> {
             Ok(Loaded::Kept { aside, why: why.to_string() })
         }
     }
+}
+
+// A state saved before check-forecast.md (no `forecast` setting): a `highMin` of 2, the default
+// then, becomes today's; another value was typed and stays. The next save has the key.
+fn upgraded(mut s: State, text: &str) -> State {
+    #[derive(Deserialize)]
+    struct Old {
+        #[serde(default)]
+        settings: OldSettings,
+    }
+    #[derive(Deserialize, Default)]
+    struct OldSettings {
+        forecast: Option<bool>,
+    }
+    let before = serde_json::from_str::<Old>(text).is_ok_and(|o| o.settings.forecast.is_none());
+    if before && s.settings.poll.high_min == 2 {
+        s.settings.poll.high_min = PollCfg::default().high_min;
+    }
+    s
 }
 
 // The events-list note when state.json was kept aside, with the copy's path for support.
