@@ -19,7 +19,7 @@ use Bit::{Check as C, Field as F, Note as N, Text as T};
 
 // The card's rows (each a list of labels, each label a line of pieces), then under
 // "Advanced settings" its own row, as index.html has them.
-pub(crate) const SETTINGS_ROWS: [&[&[Bit]]; 7] = [
+pub(crate) const SETTINGS_ROWS: [&[&[Bit]]; 8] = [
     &[
         &[C("autoSwitch"), T("Auto-switch")],
         &[T("Switch Claude Code when 5-hour use reaches "), F("threshold"), T("%")],
@@ -28,6 +28,7 @@ pub(crate) const SETTINGS_ROWS: [&[&[Bit]]; 7] = [
     ],
     &[&[C("useSoonestReset"), T("Use up first the account whose weekly limit resets soonest, so no weekly allowance goes to waste (may switch before a limit)")]],
     &[&[C("shareDesktopSessions"), T("Keep the same Claude Code chat list in Claude Desktop on every account")]],
+    &[&[C("continueCut"), T("Let Claude Code chats that a Claude Desktop switch cut off go on by themselves (hidden, also with nobody there; counts on the account Claude Code uses)")]],
     &[&[C("renewDesktop"), T("Keep saved Claude Desktop sign-ins from expiring (at 4:00 a.m. it switches Desktop briefly, then back)")]],
     &[&[C("renewCli"), T("Keep Claude Code's sign-in renewed (when it runs out, Claude Code sends \"hi\", hidden; this also starts the 5-hour window)")]],
     &[&[C("forecast"), T("Predict use between checks: fewer checks while there is room, more near the limit")]],

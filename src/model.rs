@@ -35,6 +35,9 @@ pub(crate) struct Settings {
     // Run Claude Code hidden to renew its own sign-in (docs/specs/cli-renew.md; absent: on).
     #[serde(default = "yes")]
     pub(crate) renew_cli: bool,
+    // Chats a Desktop switch cut off go on, hidden (docs/specs/continue-cut.md; absent: off).
+    #[serde(default)]
+    pub(crate) continue_cut: bool,
     // How often usage is checked (docs/specs/check-schedule.md); keys sit flat among these.
     #[serde(flatten)]
     pub(crate) poll: crate::poll::poll_config::PollCfg,
@@ -164,7 +167,7 @@ pub(crate) struct State {
 impl Default for State {
     fn default() -> Self {
         State {
-            settings: Settings { threshold: 95, week_threshold: 99, auto_switch: true, poll_seconds: 120, auto_update: true, share_desktop_sessions: true, use_soonest_reset: true, renew_desktop: true, renew_cli: true, poll: Default::default() },
+            settings: Settings { threshold: 95, week_threshold: 99, auto_switch: true, poll_seconds: 120, auto_update: true, share_desktop_sessions: true, use_soonest_reset: true, renew_desktop: true, renew_cli: true, continue_cut: false, poll: Default::default() },
             accounts: vec![],
             active_id: None,
             events: vec![],

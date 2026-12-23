@@ -18,7 +18,7 @@ mod web;
 // The core, one concern per file (docs/specs/modules.md). Each is glob-imported here and
 // each starts with `use crate::*;`, so code moved out of this file kept its names.
 mod anthropic;
-mod app; mod cli_renew;
+mod app; mod cli_renew; mod continue_cut;
 mod creds;
 mod desktop_label;
 mod login_backup;
@@ -131,7 +131,7 @@ fn main() {
         desktop_expect: Mutex::new(None),
         update: Mutex::new(update::Status::default()),
         gemini_sigs: Default::default(),
-        gemini_watch: Default::default(), cli_renew: Default::default(),
+        gemini_watch: Default::default(), cli_renew: Default::default(), continuer: Default::default(),
         usage_log: Default::default(),
     });
 

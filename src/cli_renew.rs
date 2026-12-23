@@ -143,7 +143,7 @@ fn renewed(old: &Value, new: Option<&Value>) -> bool {
 }
 
 // Claude Code's program: where its own installer puts it, else on PATH (`path`).
-fn find_claude(home: &Path, path: Option<&OsStr>) -> Option<PathBuf> {
+pub(crate) fn find_claude(home: &Path, path: Option<&OsStr>) -> Option<PathBuf> {
     let names: &[&str] = if cfg!(windows) { &["claude.exe", "claude.cmd"] } else { &["claude"] };
     // Claude Desktop's own claude.exe opens the app.
     let desktop = |d: &Path| d.iter().any(|p| ["WindowsApps", "AnthropicClaude"].iter().any(|x| p.eq_ignore_ascii_case(x)));
@@ -164,8 +164,15 @@ fn taken_out(var: &str) -> bool {
 }
 
 fn command(exe: &Path, dir: &Path) -> Command {
+    let mut c = hidden(exe, dir);
+    c.args(ARGS);
+    c
+}
+
+// Claude Code on its own sign-in, in `dir`, with no window (continue_cut.rs too).
+pub(crate) fn hidden(exe: &Path, dir: &Path) -> Command {
     let mut c = Command::new(exe);
-    c.args(ARGS).current_dir(dir).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+    c.current_dir(dir).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
     for (var, _) in std::env::vars_os().filter(|(v, _)| taken_out(&v.to_string_lossy())) {
         c.env_remove(var);
     }

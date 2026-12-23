@@ -53,6 +53,7 @@ impl App {
             let share = (!self.demo && self.st.lock().unwrap().settings.share_desktop_sessions).then(|| self.data_dir().join("desktop-sessions"));
             let app = self.clone();
             thread::spawn(move || {
+                let before = target.as_ref().and_then(|_| app.before_cut(&dir));
                 let res = desktop::switch(&dir, &app.desktop_store, target.as_deref(), &real, now(), share.as_deref());
                 let mut st = app.st.lock().unwrap();
                 match res.as_ref().ok().and_then(|s| s.shared.as_ref()) {
@@ -72,8 +73,12 @@ impl App {
                 };
                 app.log(&mut st, msg);
                 app.save(&st);
+                drop(st);
                 app.switching.store(false, Ordering::SeqCst);
                 app.changed();
+                if let Some(before) = before {
+                    app.continue_cut(&dir, before);
+                }
             });
             // The tray reads the state at once: its Desktop buttons go while this runs.
             self.changed();

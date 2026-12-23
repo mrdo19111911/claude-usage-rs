@@ -133,6 +133,7 @@ pub(crate) struct Prefs {
     pub(crate) use_soonest_reset: bool,
     pub(crate) renew_desktop: bool,
     pub(crate) renew_cli: bool,
+    pub(crate) continue_cut: bool,
     // Checks wait by the predicted use (docs/specs/check-forecast.md).
     pub(crate) forecast: bool,
     pub(crate) low_min: i64,
