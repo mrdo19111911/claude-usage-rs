@@ -10,6 +10,11 @@ on:
 permissions:
   contents: read
 
+# A newer snapshot ends the run of the one before.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest

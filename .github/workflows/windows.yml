@@ -11,12 +11,21 @@ on:
 permissions:
   contents: read
 
+# A newer snapshot ends the run of the one before.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: windows-latest
     env:
       CARGO_TERM_COLOR: always
     steps:
+      # The files as they are in git: tests compare lines, and some pages are compiled in.
+      - name: Keep line endings
+        run: git config --global core.autocrlf false
+
       - uses: actions/checkout@v7
 
       - uses: dtolnay/rust-toolchain@stable
