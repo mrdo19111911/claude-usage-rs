@@ -31,8 +31,9 @@ pub fn marks(dir: &Path) -> Marks {
     folders.iter().flat_map(|f| &f.cards).filter_map(|(name, c)| Some((name.clone(), ms(c, MARK)?))).collect()
 }
 
-/// The sessions with a mark that was not there `before`, latest first.
-pub fn cut_since(dir: &Path, before: &Marks) -> Vec<Cut> {
+/// The sessions with a mark that was not there `before`, and those whose card is in `also`,
+/// latest first.
+pub fn cut_since(dir: &Path, before: &Marks, also: &HashSet<String>) -> Vec<Cut> {
     let current = signed_in(dir);
     let folders = sessions_load::load(&dir.join("claude-code-sessions"));
     // One session has a copy per folder and Claude Desktop writes only the one it uses: the
@@ -47,7 +48,7 @@ pub fn cut_since(dir: &Path, before: &Marks) -> Vec<Cut> {
             }
         }
     }
-    let mut v: Vec<Cut> = cards.into_iter().filter(|(name, (_, c))| ms(c, MARK).is_some_and(|m| !before.contains(&(name.to_string(), m)))).filter_map(|(_, (_, c))| cut(c)).collect();
+    let mut v: Vec<Cut> = cards.into_iter().filter(|(name, (_, c))| also.contains(*name) || ms(c, MARK).is_some_and(|m| !before.contains(&(name.to_string(), m)))).filter_map(|(_, (_, c))| cut(c)).collect();
     v.sort_by(|a, b| b.last_active.cmp(&a.last_active).then_with(|| a.cli_id.cmp(&b.cli_id)));
     v
 }

@@ -122,3 +122,9 @@ pub use win::RealApp;
 mod win;
 
 mod ancestry;
+
+/// Whether process `pid`, started at `start` (FILETIME), still runs: ids are given again.
+#[cfg(windows)]
+pub fn runs_since(pid: u32, start: u64) -> bool {
+    ancestry::started_at(pid) == Some(start)
+}
