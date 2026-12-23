@@ -34,7 +34,7 @@ impl Desk {
         fs::write(dir.join(format!("local_{n}.json")), c.to_string()).unwrap();
     }
     fn found(&self) -> Vec<String> {
-        cut_since(&self.0, &Marks::new()).into_iter().map(|c| c.title).collect()
+        cut_since(&self.0, &Marks::new(), &HashSet::new()).into_iter().map(|c| c.title).collect()
     }
 }
 
@@ -49,7 +49,7 @@ fn the_sessions_cut_off_by_this_switch_latest_first() {
     d.card(B, 2, json!({}));
     d.card(B, 4, json!({"interruptedByQuitAt": null})); // finished, or continued
     assert_eq!(d.found(), ["chat 2", "chat 1"]);
-    let c = &cut_since(&d.0, &Marks::new())[1];
+    let c = &cut_since(&d.0, &Marks::new(), &HashSet::new())[1];
     let want = Cut { cli_id: id(1), title: "chat 1".into(), cwd: d.0.clone(), mode: "auto".into(), model: Some("claude-opus-5-6".into()), effort: Some("medium".into()), last_active: 1 };
     assert_eq!(c, &want);
 }
@@ -64,7 +64,7 @@ fn only_a_mark_that_was_not_there_before_the_switch() {
     let before = marks(&d.0);
     d.card(B, 2, json!({"interruptedByQuitAt": 600}));
     d.card(B, 3, json!({"interruptedByQuitAt": 400}));
-    let titles: Vec<_> = cut_since(&d.0, &before).into_iter().map(|c| c.title).collect();
+    let titles: Vec<_> = cut_since(&d.0, &before, &HashSet::new()).into_iter().map(|c| c.title).collect();
     assert_eq!(titles, ["chat 3", "chat 2"]);
 }
 
@@ -117,14 +117,28 @@ fn odd_values_never_reach_the_command_line() {
     let d = desk("odd");
     d.card(B, 1, json!({"model": "--dangerously-skip-permissions", "effort": "a b"}));
     d.card(B, 2, json!({"model": "claude-opus-5-6[1m]"}));
-    let v = cut_since(&d.0, &Marks::new());
+    let v = cut_since(&d.0, &Marks::new(), &HashSet::new());
     assert_eq!((v[1].model.as_deref(), v[1].effort.as_deref()), (None, None));
     assert_eq!(v[0].model.as_deref(), Some("claude-opus-5-6[1m]"));
 }
 
+// Its answer was given, but its background work was cut off (left_running.rs).
+#[test]
+fn one_named_from_outside_goes_on_by_the_same_rules() {
+    let d = desk("also");
+    for (n, more) in [(1, json!({})), (2, json!({})), (3, json!({"scheduledTaskId": "nightly"}))] {
+        let mut more = more;
+        more["interruptedByQuitAt"] = Value::Null;
+        d.card(B, n, more);
+    }
+    let also = HashSet::from(["local_1.json".to_string(), "local_3.json".into(), "local_9.json".into()]);
+    let titles: Vec<_> = cut_since(&d.0, &Marks::new(), &also).into_iter().map(|c| c.title).collect();
+    assert_eq!(titles, ["chat 1"]);
+}
+
 #[test]
 fn no_folder_no_sessions() {
-    assert!(cut_since(Path::new("no such folder"), &Marks::new()).is_empty());
+    assert!(cut_since(Path::new("no such folder"), &Marks::new(), &HashSet::new()).is_empty());
 }
 
 // Read only: every session on this computer that has a mark and may go on.
@@ -133,7 +147,7 @@ fn no_folder_no_sessions() {
 fn real_cards() {
     let Some(dir) = crate::desktop::find_data_dir() else { return };
     let t = std::time::Instant::now();
-    let v = cut_since(&dir, &Marks::new());
+    let v = cut_since(&dir, &Marks::new(), &HashSet::new());
     println!("{} of {} marks in {:?}", v.len(), marks(&dir).len(), t.elapsed());
     for c in v {
         println!("{} | {} | {} | {:?} {:?}", c.title, c.cwd.display(), c.mode, c.model, c.effort);

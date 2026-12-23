@@ -18,7 +18,7 @@ mod web;
 // The core, one concern per file (docs/specs/modules.md). Each is glob-imported here and
 // each starts with `use crate::*;`, so code moved out of this file kept its names.
 mod anthropic;
-mod app; mod cli_renew; mod continue_cut;
+mod app; mod cli_renew; mod continue_cut; mod left_running;
 mod creds;
 mod desktop_label;
 mod login_backup;
