@@ -1,0 +1,23 @@
+{
+  "desktop": {"supported":true,"found":false,"dir":null,"switching":false,"expect":null,"accounts":[
+  ]},
+  "now": 1797671455260,
+  "lastPollAt": 1797671335260,
+  "polling": false,
+  "loggingIn": false,
+  "demo": false,
+  "version": "1.8.1",
+  "update": {"status":"checking","latest":null,"url":null,"checkedAt":null,"error":null},
+  "canInstallUpdates": true,
+  "settings": {"threshold":95,"weekThreshold":99,"autoSwitch":true,"pollSeconds":120,"autoUpdate":true,"shareDesktopSessions":true,"useSoonestReset":true,"renewDesktop":true,"renewCli":true,"forecast":true,"lowMin":15,"midMin":7,"highMin":1,"midPct":50,"highPct":90,"weekHighPct":98,"pollOthers":false,"idleMin":10,"idleMax":15},
+  "activeId": null,
+  "events": [],
+  "accounts": [],
+  "loginFile": "C:\\Users\\user\\.claude\\.credentials.json",
+  "loginFound": false,
+  "loginEmail": null,
+  "claudeJson": "C:\\Users\\user\\.claude.json",
+  "gemini": null,
+  "geminiWatch": {"state":"waiting","error":null,"until":1797671575260},
+  "usageLog": {"lines":0,"since":null,"bytes":0}
+}

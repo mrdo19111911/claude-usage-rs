@@ -1,0 +1,192 @@
+/* The dashboard page's look (served at /style.css).
+   Parts: colour tokens (:root); page and cards (* body main .card .head h2 .sub);
+   buttons (button.link .btn); svg text; table (table th td tr.active); account cell
+   (.acct .email .meta .dot .pill); usage bars (.bar .track .fill .pct .left); .err;
+   toggle (.switch); .on .wait; settings (.settings .events .note code);
+   .tableview .scroll; series colours (:root --s-five --s-week); .filters; chart tooltip (.tip);
+   the two logins (:root --code --desk, .sides .side .side-head .side-bars .side-switch .tag);
+   account cards (.add .acard .who .x .ren .logins .login .auto .panes .pane);
+   top bar and updates (.topbar .upd-pill .upd [hidden]); Claude Code on Gemini card and
+   dialog (.gem-add .gem-ready .gem-warn .gem-adv .gem-ok .gem-dlg .steps .gem-key .dlg-btns .gem-watch
+   .gem-pulse .gem-spin .copy-ic .gem-paste .note.small .shot .gem-privacy); help page (.help);
+   narrow screens (@media). */
+  :root {
+    --bg: #0f0f10; --card: #1a1a1b; --row-active: #1d2229; --line: #2c2c2e; --grid: #2a2a2c;
+    --text: #ececec; --muted: #9a9a9e; --dim: #6c6c70;
+    --blue: #4c8df6; --green: #3fb34f; --amber: #f2b632; --red: #e5484d; --track: #24302a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  main { padding: 20px 16px 48px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px 26px; margin-bottom: 22px; }
+  .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  h2 { margin: 0; font-size: 14px; letter-spacing: .12em; font-weight: 600; color: var(--muted); text-transform: uppercase; }
+  .sub { color: var(--text); margin-top: 6px; }
+  button.link { background: none; border: 0; color: var(--text); cursor: pointer; font: inherit; padding: 4px 6px; }
+  button.link:hover { text-decoration: underline; }
+  .btn { background: #2a2a2d; border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 7px 14px; cursor: pointer; font: inherit; font-size: 14px; }
+  .btn:hover { background: #333337; }
+  .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  svg text { fill: var(--muted); font-size: 12px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 13px; letter-spacing: .1em; color: var(--muted); font-weight: 600; padding: 14px 12px; border-bottom: 1px solid var(--line); }
+  td { padding: 16px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tr.active td { background: var(--row-active); }
+  .acct { display: flex; gap: 14px; align-items: center; }
+  .email { font-weight: 600; word-break: break-all; }
+  .email.full { color: var(--red); } .email.low { color: var(--amber); }
+  .meta { color: var(--muted); font-size: 13.5px; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); margin-right: 6px; vertical-align: middle; }
+  .pill { display: inline-flex; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-weight: 600; white-space: nowrap; }
+  .bar { display: flex; align-items: center; gap: 12px; }
+  .track { flex: 1; min-width: 90px; height: 10px; border-radius: 6px; background: var(--track); overflow: hidden; }
+  .fill { height: 100%; border-radius: 6px; }
+  .pct { width: 44px; text-align: right; font-variant-numeric: tabular-nums; }
+  .left { font-size: 13.5px; margin-top: 4px; color: var(--muted); }
+  .left b { color: var(--text); }
+  .err { color: var(--red); font-size: 13px; }
+  .switch { position: relative; width: 46px; height: 26px; flex: none; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch span { position: absolute; inset: 0; background: #444; border-radius: 26px; cursor: pointer; transition: .2s; }
+  .switch span::before { content: ""; position: absolute; width: 20px; height: 20px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; }
+  .switch input:checked + span { background: var(--blue); }
+  .switch input:checked + span::before { transform: translateX(20px); }
+  .on { color: var(--green); font-size: 13.5px; font-weight: 600; padding: 5px 0; }
+  .wait { background: #2b2614; border: 1px solid #5c4d1a; border-radius: 10px; padding: 10px 14px; margin-top: 12px; }
+  .settings { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; color: var(--muted); font-size: 14px; }
+  .settings input[type=number] { width: 70px; background: #222; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; font: inherit; }
+  .events { color: var(--muted); font-size: 13.5px; margin: 10px 0 0; padding-left: 18px; }
+  .note { color: var(--muted); font-size: 13.5px; }
+  code { background: #262628; padding: 1px 6px; border-radius: 6px; }
+  .tableview td, .tableview th { padding: 6px 10px; font-size: 14px; }
+  .scroll { overflow-x: auto; }
+  :root { --s-five: #3987e5; --s-week: #d95926; }
+  .filters { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .tip { position: absolute; pointer-events: none; background: #0d0d0e; border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; font-size: 12.5px; white-space: nowrap; display: none; z-index: 2; }
+  .tip i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+  /* The two separate logins: Claude Code (terminal + VS Code) and Claude Desktop. */
+  :root { --code: #2bb5a8; --desk: #a37cf0; }
+  .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+  /* min-width 0: the switch menu's long options would push the panel off a phone screen. */
+  .side { min-width: 0; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; border-top: 3px solid var(--c); }
+  .side.code { --c: var(--code); } .side.desk { --c: var(--desk); }
+  .side-head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .side-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
+  .side-switch { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
+  .ctl { margin-top: 8px; min-width: 0; } .ctls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+  /* Both apps on one account: one panel across both columns, its top line in both colours. */
+  .sides.both #sideDesk { display: none; }
+  .sides.both #sideCode { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16px; background: linear-gradient(90deg, var(--code) 50%, var(--desk) 50%) top / 100% 3px no-repeat; }
+  .side-switch select { flex: 1; min-width: 0; background: #222; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font: inherit; font-size: 14px; }
+  .tag { display: inline-block; border: 1px solid var(--c); color: var(--c); border-radius: 999px; padding: 1px 10px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .tag.code { --c: var(--code); } .tag.desk { --c: var(--desk); }
+  .tag.sm { font-size: 11.5px; padding: 0 8px; margin-right: 4px; }
+  .scoped { display: inline-block; margin-top: 6px; padding: 2px 8px; border: 1px solid var(--c); border-radius: 999px; font-size: 12.5px; color: var(--muted); }
+  .scoped b { color: var(--c); font-weight: 600; }
+  /* Account cards (card.js): the account, its two logins as equal peers, its two windows. */
+  .add { background: transparent; border: 1.5px solid var(--c); color: var(--c); font-weight: 600; }
+  .add.code { --c: var(--code); } .add.desk { --c: var(--desk); }
+  .add:hover:not(:disabled) { background: var(--c); color: #111; }
+  .add:disabled { opacity: .45; cursor: default; }
+  #cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 500px), 1fr)); gap: 12px; margin-top: 14px; }
+  .acard { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; min-width: 0; }
+  .acard .meta { font-size: 12.5px; }
+  .acard.inuse { border-color: #3a4a5e; background: var(--row-active); }
+  .acard.muted { opacity: .75; }
+  .who { display: flex; justify-content: space-between; align-items: flex-start; gap: 2px 12px; flex-wrap: wrap; }
+  .who-l { min-width: 0; } .who-r { text-align: right; margin-left: auto; }
+  .who .x, .who .ren { margin-left: 8px; padding: 0 8px; font-size: 12px; vertical-align: 1px; }
+  .who .ren { margin-left: 6px; opacity: .6; } .who .ren:hover { opacity: 1; }
+  .logins { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .login { --c: var(--code); border: 1px solid var(--line); border-top: 3px solid var(--c); border-radius: 10px; padding: 6px 10px; min-width: 0; }
+  .login.desk { --c: var(--desk); }
+  .login.here { background: color-mix(in srgb, var(--c) 9%, transparent); }
+  .login-top { display: flex; align-items: center; gap: 8px; min-height: 26px; }
+  .login .name { color: var(--c); font-weight: 600; font-size: 13.5px; flex: 1; }
+  .login .on { color: var(--c); padding: 0; }
+  .login .btn { padding: 2px 10px; font-size: 12.5px; border-color: var(--c); color: var(--c); background: transparent; }
+  .login .btn:disabled { opacity: .5; cursor: default; }
+  .auto { display: flex; align-items: center; gap: 8px; margin-top: 4px; min-height: 20px; font-size: 12.5px; color: var(--muted); cursor: pointer; }
+  .auto .switch { display: inline-block; width: 36px; height: 20px; }
+  .until { font-size: 12px; margin-top: 2px; } .until.soon { color: var(--amber); }
+  .auto .switch span::before { width: 14px; height: 14px; }
+  .auto .switch input:checked + span::before { transform: translateX(16px); }
+  .panes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; margin-top: 10px; }
+  .pane { position: relative; min-width: 0; }
+  .pane-t { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 8px; font-size: 11.5px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
+  .pane-t .scoped { margin: 0 0 0 8px; padding: 0 7px; font-size: 11.5px; text-transform: none; letter-spacing: 0; font-weight: 400; }
+  .pane-l { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pane svg { display: block; width: 100%; margin: 2px 0 4px; }
+  .pane svg text { font-size: 10px; }
+  /* Top bar (name, version, Help, "Update to X") and the Settings card's "Updates" row. */
+  [hidden] { display: none !important; }
+  .topbar { display: flex; align-items: center; gap: 4px 10px; flex-wrap: wrap; margin: 0 6px 14px; }
+  .topbar a, .help a { color: var(--blue); text-decoration: none; }
+  .topbar a:hover, .help a:hover { text-decoration: underline; }
+  .upd-pill { margin-left: auto; border-radius: 999px; padding: 3px 12px; font-size: 13px; font-weight: 600; background: transparent; border: 1.5px solid var(--green); color: var(--green); }
+  .upd-pill:hover { background: var(--green); color: #111; }
+  .upd { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; }
+  .upd a { color: var(--blue); }
+  .upd a.btn { color: var(--text); text-decoration: none; }
+  .upd-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .upd .btn:disabled { opacity: .5; cursor: default; }
+  /* Claude Code on Gemini: the card (gemini.js) and its three-step dialog. */
+  .gem-add { padding: 10px 20px; font-size: 15px; font-weight: 600; align-self: center; }
+  .gem-add:hover { filter: brightness(1.1); }
+  .gem-ready { margin-top: 14px; }
+  .gem-ready p { margin: 8px 0; }
+  .gem-ready .gem-warn { color: var(--amber); }   /* a model not known to be free */
+  .gem-ready select { background: #222; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; font: inherit; font-size: 14px; max-width: 100%; }
+  .gem-model { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; color: var(--muted); font-size: 14px; min-width: 0; }
+  .gem-adv { margin: 10px 0 12px; color: var(--muted); font-size: 14px; }
+  .gem-adv summary { cursor: pointer; }
+  .gem-adv[open] summary { margin-bottom: 8px; }
+  .gem-adv .note { display: block; margin-top: 6px; }
+  .gem-adv p { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .gem-ok { background: #16261a; border: 1px solid #2c5a35; border-radius: 10px; padding: 10px 14px; margin: 14px 0 0; }
+  .gem-dlg { width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow-y: auto; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 18px; padding: 20px 22px; }
+  .gem-dlg::backdrop { background: rgba(0, 0, 0, .6); }
+  .gem-dlg h3 { margin: 0 0 6px; font-size: 18px; }
+  .gem-dlg a { color: var(--blue); }
+  .gem-dlg label { display: block; font-weight: 600; margin-top: 4px; }
+  .steps { margin: 12px 0 14px; padding-left: 22px; }
+  .steps li { margin: 6px 0; }
+  .gem-key { display: flex; gap: 8px; margin-top: 6px; }
+  .gem-key input { flex: 1; min-width: 0; background: #222; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit; font-family: Consolas, ui-monospace, monospace; }
+  .gem-key input:focus, .gem-ready select:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+  .gem-dlg .err:empty, .gem-dlg #gemBusy:empty { display: none; }
+  .dlg-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  .dlg-btns .btn:disabled { opacity: .6; cursor: default; }
+  .gem-key .btn:disabled { opacity: .6; cursor: default; }
+  /* The live line under the steps (gemini_dialog.js) and the "Or paste it here" part. */
+  .gem-watch { min-height: 22px; margin: 0 0 12px; font-weight: 600; }
+  .gem-watch:empty { display: none; }
+  .gem-pulse, .gem-spin { display: inline-block; vertical-align: -1px; margin-right: 10px; }
+  .gem-pulse { width: 10px; height: 10px; border-radius: 50%; background: var(--blue); animation: gem-pulse 1.4s ease-in-out infinite; }
+  .gem-spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--blue); vertical-align: -2px; animation: gem-spin .8s linear infinite; }
+  @keyframes gem-pulse { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.15); } }
+  @keyframes gem-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .gem-pulse, .gem-spin { animation: none; } }
+  .copy-ic { display: inline-block; position: relative; width: 16px; height: 16px; vertical-align: -3px; }
+  .copy-ic::before, .copy-ic::after { content: ""; position: absolute; width: 9px; height: 9px; border: 1.5px solid currentColor; border-radius: 2px; }
+  .copy-ic::before { left: 1px; top: 4px; }
+  .copy-ic::after { left: 5px; top: 0; background: var(--card); }
+  .gem-paste { border-top: 1px solid var(--line); padding-top: 10px; }
+  .gem-paste summary { cursor: pointer; color: var(--muted); }
+  .note.small { font-size: 12.5px; }
+  .gem-privacy { background: #2a2312; border: 1px solid #5c4a1c; border-radius: 10px; padding: 8px 12px; margin: 10px 0 4px; font-size: 13.5px; }
+  /* Step pictures (real screenshots), in the dialog and in help. */
+  .shot { display: block; max-width: 100%; height: auto; margin: 8px 0 4px; border: 1px solid var(--line); border-radius: 8px; }
+  /* help.html: one <details> per question. */
+  .help { max-width: 760px; }
+  .help h1 { margin: 6px 0 4px; font-size: 22px; }
+  .help details { border-top: 1px solid var(--line); padding: 12px 0; }
+  .help summary { cursor: pointer; font-weight: 600; }
+  .help details p { margin: 8px 0 0; }
+  @media (max-width: 760px) {
+    .sides, .side-bars, .panes, .ctls { grid-template-columns: 1fr; }
+    .card { padding: 16px; }
+    thead { display: none; }
+    tr { display: block; border-bottom: 1px solid var(--line); }
+    td { display: block; border: 0; padding: 8px 4px; }
+  }

@@ -1,0 +1,8 @@
+[target.x86_64-pc-windows-gnu]
+linker = "x86_64-w64-mingw32-gcc"
+
+# Static C runtime so scas.exe does not import VCRUNTIME140.dll / the UCRT: a VC++ Runtime
+# update can't then shut SCAS down via Restart Manager (docs/specs/static-crt.md).
+# build.ps1 sets CARGO_ENCODED_RUSTFLAGS, which overrides this, so it adds the flag too.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

@@ -1,0 +1,67 @@
+# Windows: test, the release exe and its Inno Setup installer (installer/build.ps1, as on a
+# dev machine), a smoke test of the demo, the installer as a workflow artifact.
+# How it gets here: docs/specs/ci.md.
+name: windows
+
+on:
+  push:
+    branches: [ci]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Test
+        run: cargo test --locked
+
+      # Not on every runner image.
+      - name: Inno Setup 6
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup --version=6.7.1 -y --no-progress
+          }
+
+      - name: Build the exe and the installer
+        id: build
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File installer\build.ps1
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $f = Get-Item target\installer\SCAS-Setup-*.exe
+          (Get-FileHash $f).Hash
+          "file=target/installer/$($f.Name)" | Out-File $env:GITHUB_OUTPUT -Append -Encoding ascii
+
+      # Starts and answers /api/state as a Windows build.
+      - name: Smoke test
+        shell: pwsh
+        run: |
+          $env:PORT = "4801"
+          $p = Start-Process target\release\scas.exe --demo -PassThru
+          $s = $null
+          foreach ($i in 1..30) {
+            try { $s = Invoke-RestMethod http://127.0.0.1:4801/api/state -TimeoutSec 5; break } catch { Start-Sleep 1 }
+          }
+          if (-not $s) { throw "no answer from /api/state" }
+          if (-not $s.canInstallUpdates) { throw "a Windows build installs updates" }
+          if (-not $s.desktop.supported) { throw "a Windows build switches Claude Desktop" }
+          "ok $($s.version) $($s.accounts.Count) demo accounts"
+          Stop-Process -Id $p.Id
+
+      - uses: actions/upload-artifact@v7
+        with:
+          path: ${{ steps.build.outputs.file }}
+          archive: false
+          if-no-files-found: error
