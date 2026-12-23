@@ -120,3 +120,7 @@ mod help_words_tests;
 #[cfg(test)]
 #[path = "web_poll_settings_tests.rs"]
 mod poll_settings_tests;
+
+#[cfg(test)]
+#[path = "web_continue_cut_tests.rs"]
+mod continue_cut_tests;

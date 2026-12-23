@@ -165,7 +165,7 @@ pub(crate) fn test_app(dir: &Path) -> App {
         desktop_expect: Mutex::new(None),
         update: Mutex::new(update::Status::default()),
         gemini_sigs: Default::default(),
-        gemini_watch: Default::default(), cli_renew: Default::default(),
+        gemini_watch: Default::default(), cli_renew: Default::default(), continuer: Default::default(),
         usage_log: Default::default(),
     }
 }

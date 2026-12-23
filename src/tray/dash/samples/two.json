@@ -12,7 +12,7 @@
   "version": "1.8.1",
   "update": {"status":"upToDate","latest":"1.8.1","url":null,"checkedAt":1797667855260,"error":null},
   "canInstallUpdates": true,
-  "settings": {"threshold":95,"weekThreshold":99,"autoSwitch":false,"pollSeconds":120,"autoUpdate":true,"shareDesktopSessions":true,"useSoonestReset":true,"renewDesktop":true,"renewCli":true,"forecast":true,"lowMin":15,"midMin":7,"highMin":1,"midPct":50,"highPct":90,"weekHighPct":98,"pollOthers":false,"idleMin":10,"idleMax":15},
+  "settings": {"threshold":95,"weekThreshold":99,"autoSwitch":false,"pollSeconds":120,"autoUpdate":true,"shareDesktopSessions":true,"useSoonestReset":true,"renewDesktop":true,"renewCli":true,"continueCut":false,"forecast":true,"lowMin":15,"midMin":7,"highMin":1,"midPct":50,"highPct":90,"weekHighPct":98,"pollOthers":false,"idleMin":10,"idleMax":15},
   "activeId": "a00000000001",
   "events": [
     {"t":1797671275260,"msg":"Switched Claude Code to lead@example.com (by you)."},

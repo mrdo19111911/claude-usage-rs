@@ -17,7 +17,7 @@ fn every_box_and_checkbox_has_a_setting() {
         assert!(field_limits(k).is_some() && setting_value(&m.settings, k).is_i64(), "{k}");
     }
     let checks = bits.iter().filter_map(|b| if let Bit::Check(k) = b { Some(*k) } else { None });
-    assert_eq!(checks.clone().count(), 7);
+    assert_eq!(checks.clone().count(), 8);
     for k in checks.chain(["autoUpdate"]) {
         assert!(setting_value(&m.settings, k).is_boolean(), "{k}");
     }

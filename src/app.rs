@@ -30,6 +30,8 @@ pub(crate) struct App {
     pub(crate) gemini_watch: gemini::Watch,
     // Claude Code run hidden to renew its own sign-in (cli_renew.rs).
     pub(crate) cli_renew: cli_renew::Renewer,
+    // Chats a Desktop switch cut off, continued hidden (continue_cut.rs).
+    pub(crate) continuer: continue_cut::Continuer,
     // The long record of usage answers, next to state.json (usage_log.rs).
     pub(crate) usage_log: usage_log::Log,
 }

@@ -12,6 +12,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 mod cookie_session;
+mod cut;
 mod session_cache;
 pub mod sessions;
 mod sessions_io;
@@ -21,6 +22,7 @@ mod store;
 mod switch;
 
 pub use cookie_session::Session;
+pub use cut::{cut_since, marks, Cut, Marks};
 pub use store::Store;
 pub use switch::switch;
 

@@ -38,7 +38,7 @@ pub(crate) fn route(app: &Arc<App>, method: &str, path: &str, body: &Value) -> R
                 reschedule_parked(&mut st.accounts, now(), &cfg, &mut || r.next_u64());
             }
             let s = &mut st.settings;
-            for (key, field) in [("autoSwitch", &mut s.auto_switch), ("autoUpdate", &mut s.auto_update), ("shareDesktopSessions", &mut s.share_desktop_sessions), ("useSoonestReset", &mut s.use_soonest_reset), ("renewDesktop", &mut s.renew_desktop), ("renewCli", &mut s.renew_cli)] {
+            for (key, field) in [("autoSwitch", &mut s.auto_switch), ("autoUpdate", &mut s.auto_update), ("shareDesktopSessions", &mut s.share_desktop_sessions), ("useSoonestReset", &mut s.use_soonest_reset), ("renewDesktop", &mut s.renew_desktop), ("renewCli", &mut s.renew_cli), ("continueCut", &mut s.continue_cut)] {
                 if let Some(v) = body[key].as_bool() {
                     *field = v;
                 }
