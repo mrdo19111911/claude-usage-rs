@@ -76,12 +76,27 @@ fn tail(p: &Path) -> Option<impl BufRead> {
     Some(r)
 }
 
+// What every line is read for. The rest of it (up to some MB of text) is taken apart only
+// where one of TELLS is in it.
 #[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct Line {
+struct Head {
     #[serde(rename = "type", default)]
     kind: String,
     timestamp: Option<String>,
+    // Only that it is one, as `Line` asks.
+    #[allow(dead_code)]
+    message: Option<Shape>,
+}
+
+#[derive(Deserialize)]
+struct Shape {}
+
+// A start (`started`) or an end (`ended`) of background work.
+const TELLS: [&str; 6] = ["backgroundTaskId", "taskId", "agentId", "resumedAgentId", "task_id", "<task-notification>"];
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Line {
     #[serde(default)]
     tool_use_result: Value,
     #[serde(default)]
@@ -104,11 +119,15 @@ fn work_ended(mut r: impl BufRead, l: &Live) -> bool {
         if !["\"type\":\"assistant\"", "\"type\":\"user\"", "<task-notification>"].iter().any(|k| s.contains(k)) {
             continue;
         }
-        let Ok(line) = serde_json::from_str::<Line>(s) else { continue };
-        let Some(t) = line.timestamp.as_deref().and_then(parse_iso) else { continue };
-        if t > l.over && matches!(line.kind.as_str(), "assistant" | "user") {
+        let Ok(head) = serde_json::from_str::<Head>(s) else { continue };
+        let Some(t) = head.timestamp.as_deref().and_then(parse_iso) else { continue };
+        if t > l.over && matches!(head.kind.as_str(), "assistant" | "user") {
             return false; // it went on
         }
+        if !TELLS.iter().any(|k| s.contains(k)) {
+            continue;
+        }
+        let Ok(line) = serde_json::from_str::<Line>(s) else { continue };
         if t >= l.started {
             started(&line.tool_use_result, &mut commands, &mut agents);
         }
