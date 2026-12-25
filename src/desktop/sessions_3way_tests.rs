@@ -157,9 +157,39 @@ fn real_sessions_dry_run() {
     crate::desktop::sessions_io::copy_tree(&real.join("claude-code-sessions"), &t.app.join("claude-code-sessions")).unwrap();
     fs::create_dir_all(&t.state).unwrap();
     fs::copy(home.join(".claude-usage-dashboard/desktop-sessions/state.json"), t.state.join("state.json")).unwrap();
-    let shown = |t: &T| load(&t.app.join("claude-code-sessions")).iter().map(|f| (f.account[..8].to_string(), f.cards.values().filter(|c| c.get("isArchived") != Some(&json!(true))).count())).collect::<Vec<_>>();
+    let shown = |t: &T| load(&t.app.join("claude-code-sessions")).iter().map(|f| (f.account[..8].to_string(), f.cards.values().filter(|c| c.card.get("isArchived") != Some(&json!(true))).count())).collect::<Vec<_>>();
     println!("before: {:?}", shown(&t));
     println!("first sync: {:?}", t.sync(1));
     println!("after: {:?}", shown(&t));
     println!("second sync: {:?}", t.sync(2));
+}
+
+// docs/specs/desktop-sessions.md, "Memory".
+#[test]
+fn a_card_is_read_again_only_when_its_file_changed() {
+    let t = t("seen");
+    let put = |title: &str, at: u64| {
+        t.put(A, "local_x.json", x(json!({"title": title})));
+        let f = fs::File::options().write(true).open(t.folder(A).join("local_x.json")).unwrap();
+        f.set_modified(SystemTime::UNIX_EPOCH + Duration::from_secs(at)).unwrap();
+        let folders = load(&t.app.join("claude-code-sessions"));
+        folders.iter().find(|f| f.account == A).unwrap().cards["local_x.json"].card["title"].clone()
+    };
+    assert_eq!(put("X", 1_700_000_000), "X");
+    assert_eq!(put("Y", 1_700_000_000), "X", "same time and length: as remembered");
+    assert_eq!(put("Z", 1_700_000_060), "Z");
+}
+
+#[test]
+fn a_winner_rewritten_since_it_was_read_is_not_copied() {
+    let t = t("rewritten");
+    t.put(A, "local_x.json", x(json!({})));
+    let mut folders = load(&t.app.join("claude-code-sessions"));
+    t.put(A, "local_x.json", x(json!({"title": "later"})));
+    let mut st = SyncState::load(&t.state);
+    assert!(run(&mut folders, &mut st, &t.state, 1).is_err());
+    assert!(t.card(B, "local_x.json").is_none());
+    // Read anew, it is.
+    assert_eq!(t.sync(2), counts(1, 0, 0));
+    assert_eq!(t.card(B, "local_x.json").unwrap()["title"], "later");
 }

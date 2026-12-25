@@ -1,7 +1,7 @@
 // How one card becomes another folder's (docs/specs/desktop-sessions.md, "What").
 // Same rules as bdarbaz/claude-session-sync (MIT): fresh_copy, merged, templates.
 
-use super::sessions::{read_full, Card, Folder};
+use super::sessions::{read_full, Brief, Card, Folder};
 use serde_json::Value;
 use std::collections::BTreeMap;
 
@@ -60,8 +60,8 @@ pub(super) fn templates(folders: &[Folder], copied: &BTreeMap<String, Vec<String
         .map(|f| {
             let ours = copied.get(&f.key);
             // Chosen from what was loaded; its connector keys are then read from its file.
-            let name = f.cards.iter().filter(|(n, _)| !ours.is_some_and(|o| o.contains(n)) && f.connectors.contains(*n)).fold(None, |best: Option<(&String, &Card)>, c| match best {
-                Some(b) if freshness(b.1) >= freshness(c.1) => Some(b),
+            let name = f.cards.iter().filter(|(n, _)| !ours.is_some_and(|o| o.contains(n)) && f.connectors.contains(*n)).fold(None, |best: Option<(&String, &Brief)>, c| match best {
+                Some(b) if freshness(&b.1.card) >= freshness(&c.1.card) => Some(b),
                 _ => Some(c),
             })?;
             let c = read_full(&f.path.join(name.0))?;

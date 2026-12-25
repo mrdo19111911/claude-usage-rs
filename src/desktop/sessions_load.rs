@@ -1,13 +1,29 @@
 // Reading Claude Desktop's Code session folders for the sync (docs/specs/desktop-sessions.md).
 
-use super::sessions::{Card, Folder};
-use super::sessions_rules::ACCOUNT_KEYS;
+use super::sessions::{Brief, Card, Folder};
+use super::sessions_rules::{mark, ACCOUNT_KEYS};
 use super::subdirs;
 use serde::de::{Deserialize, Deserializer, MapAccess, SeqAccess, Visitor};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+use std::time::{Duration, SystemTime};
+
+// Every key read from a `Brief`'s card (sessions.rs, sessions_rules.rs, cut.rs): a reader of
+// another key adds it here.
+const KEPT: [&str; 13] = [
+    "sessionId", "isArchived", "lastActivityAt", "lastFocusedAt", "interruptedByQuitAt", "interruptedAtPermissionsCard",
+    "scheduledTaskId", "cwd", "cliSessionId", "title", "permissionMode", "model", "effort",
+];
+
+// What a file held when last read (None: not a card; true: with connector settings), by its
+// path, modified time and length. A switch reads the folders three times and Claude Desktop
+// rewrites few cards in between (14 of 1,913 in three hours on one PC): the others, 549 MB
+// there, are not read again.
+type Held = Option<(Brief, bool)>;
+static SEEN: Mutex<BTreeMap<PathBuf, (SystemTime, u64, Held)>> = Mutex::new(BTreeMap::new());
 
 fn is_uuid(s: &str) -> bool {
     s.len() == 36 && s.bytes().enumerate().all(|(i, b)| if [8, 13, 18, 23].contains(&i) { b == b'-' } else { b.is_ascii_hexdigit() })
@@ -86,12 +102,33 @@ impl<'de> Visitor<'de> for Skip {
     }
 }
 
-fn read_card(p: &Path) -> Option<Light> {
+fn read_card(p: &Path) -> Held {
     let text = fs::read_to_string(p).ok()?;
     let mut de = serde_json::Deserializer::from_str(&text);
-    let light = de.deserialize_map(Light(Card::new(), false)).ok()?;
+    let Light(card, connectors) = de.deserialize_map(Light(Card::new(), false)).ok()?;
     de.end().ok()?;
-    light.0.get("sessionId").is_some_and(Value::is_string).then_some(light)
+    if !card.get("sessionId").is_some_and(Value::is_string) {
+        return None;
+    }
+    let mark = mark(&card);
+    Some((Brief { card: card.into_iter().filter(|(k, _)| KEPT.contains(&k.as_str())).collect(), mark }, connectors))
+}
+
+// The card, read only when the file's time or length is not as remembered. One written in
+// the last 2 s is not remembered: another write could leave both as they are.
+fn card(p: &Path, stamp: Option<(SystemTime, u64)>) -> Held {
+    let mut seen = SEEN.lock().unwrap();
+    if let (Some(s), Some((t, len, held))) = (stamp, seen.get(p)) {
+        if (*t, *len) == s {
+            return held.clone();
+        }
+    }
+    let held = read_card(p);
+    match stamp.filter(|(t, _)| t.elapsed().is_ok_and(|d| d >= Duration::from_secs(2))) {
+        Some((t, len)) => seen.insert(p.to_path_buf(), (t, len, held.clone())),
+        None => seen.remove(p),
+    };
+    held
 }
 
 fn read_folder(account: &str, org: &str, path: PathBuf) -> Folder {
@@ -101,13 +138,15 @@ fn read_folder(account: &str, org: &str, path: PathBuf) -> Folder {
     for e in entries {
         let name = e.file_name().to_string_lossy().into_owned();
         if is_card_name(&name) {
-            if let Some(Light(c, connectors)) = read_card(&e.path()) {
+            // Asked of the file itself: a folder's listing may be behind.
+            let stamp = fs::metadata(e.path()).ok().and_then(|m| Some((m.modified().ok()?, m.len())));
+            if let Some((c, connectors)) = card(&e.path(), stamp) {
                 f.cards.insert(name.clone(), c);
                 if connectors {
                     f.connectors.insert(name.clone());
                 }
             }
-            if let Some(t) = e.metadata().ok().and_then(|m| m.modified().ok()).and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()) {
+            if let Some(t) = stamp.and_then(|(t, _)| t.duration_since(std::time::UNIX_EPOCH).ok()) {
                 f.mtimes.insert(name.clone(), t.as_millis() as i64);
             }
             f.present.insert(name);
@@ -125,5 +164,7 @@ pub(super) fn load(root: &Path) -> Vec<Folder> {
             v.push(read_folder(&name(&acc), &name(&org), org));
         }
     }
+    // Files that are gone are forgotten.
+    SEEN.lock().unwrap().retain(|p, _| !p.starts_with(root) || v.iter().any(|f| p.parent() == Some(&f.path) && p.file_name().is_some_and(|n| f.present.contains(&*n.to_string_lossy()))));
     v
 }

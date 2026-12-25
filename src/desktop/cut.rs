@@ -28,7 +28,7 @@ pub type Marks = HashSet<(String, i64)>;
 
 pub fn marks(dir: &Path) -> Marks {
     let folders = sessions_load::load(&dir.join("claude-code-sessions"));
-    folders.iter().flat_map(|f| &f.cards).filter_map(|(name, c)| Some((name.clone(), ms(c, MARK)?))).collect()
+    folders.iter().flat_map(|f| &f.cards).filter_map(|(name, c)| Some((name.clone(), ms(&c.card, MARK)?))).collect()
 }
 
 /// The sessions with a mark that was not there `before`, and those whose card is in `also`,
@@ -40,7 +40,7 @@ pub fn cut_since(dir: &Path, before: &Marks, also: &HashSet<String>) -> Vec<Cut>
     // last active copy decides, then the signed-in account's, then one with no mark.
     let mut cards: HashMap<&str, ((i64, bool, bool), &Card)> = HashMap::new();
     for f in &folders {
-        for (name, card) in &f.cards {
+        for (name, card) in f.cards.iter().map(|(n, c)| (n, &c.card)) {
             let rank = (ms(card, "lastActivityAt").unwrap_or(0), Some(&f.account) == current.as_ref(), ms(card, MARK).is_none());
             let best = cards.entry(name).or_insert((rank, card));
             if rank > best.0 {
