@@ -6,7 +6,7 @@
 // bdarbaz/claude-session-sync (MIT): Syncer.run.
 
 use super::sessions_io::{backup, trash, write_card, write_index};
-pub(super) use super::sessions_load::load;
+pub(super) use super::sessions_load::{load, read_full};
 pub(super) use super::sessions_io::SyncState;
 use super::sessions_rules::{fresh_copy, freshness, mark, merged, templates};
 use serde_json::{Map, Value};
@@ -34,8 +34,11 @@ pub(super) struct Folder {
     pub(super) key: String,
     pub(super) account: String,
     pub(super) path: PathBuf,
-    /// Cards that are JSON objects with a string sessionId, by file name.
+    /// Cards that are JSON objects with a string sessionId, by file name, without their
+    /// account keys (`sessions_rules::ACCOUNT_KEYS`): those stay in the file.
     pub(super) cards: BTreeMap<String, Card>,
+    /// The cards that have connector settings (remoteMcpServersConfig).
+    pub(super) connectors: BTreeSet<String>,
     /// Every local_*.json there, readable or not.
     pub(super) present: BTreeSet<String>,
     /// When each card file was last written (ms), to break ties between equal times.
@@ -108,19 +111,22 @@ pub(super) fn run(folders: &mut [Folder], st: &mut SyncState, state_dir: &Path, 
         let best = folders[bi].cards[&name].clone();
         let (best_mark, winner) = (mark(&best), folders[bi].key.clone());
         for (j, f) in folders.iter_mut().enumerate().filter(|(j, f)| *j != bi && f.readable) {
+            let file = f.path.join(&name);
             let new = match f.cards.get(&name) {
                 // An unreadable card of that name stays as it is.
                 None if f.present.contains(&name) => continue,
-                None => fresh_copy(&best, templates[j].as_ref()),
-                Some(cur) if mark(cur) != best_mark => merged(&best, cur),
+                None => Ok(fresh_copy(&best, templates[j].as_ref())),
+                // Its own account keys come from its file, read now.
+                Some(cur) if mark(cur) != best_mark => read_full(&file).map(|cur| merged(&best, &cur)).ok_or_else(|| format!("{}: cannot be read again", file.display())),
                 Some(_) => continue,
             };
-            if let Err(e) = write_card(f, &name, &new) {
+            if let Err(e) = new.and_then(|new| write_card(f, &name, &new)) {
                 errs.push(e);
                 unsent.insert((winner.clone(), name.clone()));
                 continue;
             }
-            if f.cards.insert(name.clone(), new).is_some() {
+            // Kept without the account keys, as loaded.
+            if f.cards.insert(name.clone(), best.clone()).is_some() {
                 n.updated += 1;
             } else {
                 n.added += 1;

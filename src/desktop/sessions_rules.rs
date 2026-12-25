@@ -1,7 +1,7 @@
 // How one card becomes another folder's (docs/specs/desktop-sessions.md, "What").
 // Same rules as bdarbaz/claude-session-sync (MIT): fresh_copy, merged, templates.
 
-use super::sessions::{Card, Folder};
+use super::sessions::{read_full, Card, Folder};
 use serde_json::Value;
 use std::collections::BTreeMap;
 
@@ -59,15 +59,13 @@ pub(super) fn templates(folders: &[Folder], copied: &BTreeMap<String, Vec<String
         .iter()
         .map(|f| {
             let ours = copied.get(&f.key);
-            f.cards
-                .iter()
-                .filter(|(n, c)| !ours.is_some_and(|o| o.contains(n)) && c.get("remoteMcpServersConfig").is_some_and(|v| !v.is_null()))
-                .map(|(_, c)| c)
-                .fold(None, |best: Option<&Card>, c| match best {
-                    Some(b) if freshness(b) >= freshness(c) => Some(b),
-                    _ => Some(c),
-                })
-                .map(|c| TEMPLATE_KEYS.iter().filter_map(|k| c.get(*k).map(|v| (k.to_string(), v.clone()))).collect())
+            // Chosen from what was loaded; its connector keys are then read from its file.
+            let name = f.cards.iter().filter(|(n, _)| !ours.is_some_and(|o| o.contains(n)) && f.connectors.contains(*n)).fold(None, |best: Option<(&String, &Card)>, c| match best {
+                Some(b) if freshness(b.1) >= freshness(c.1) => Some(b),
+                _ => Some(c),
+            })?;
+            let c = read_full(&f.path.join(name.0))?;
+            Some(TEMPLATE_KEYS.iter().filter_map(|k| c.get(*k).map(|v| (k.to_string(), v.clone()))).collect())
         })
         .collect();
     folders

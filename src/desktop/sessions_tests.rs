@@ -132,6 +132,16 @@ fn an_unreadable_card_is_untouched_everywhere_and_never_copied() {
 }
 
 #[test]
+fn a_card_whose_connector_settings_cannot_be_read_is_unreadable() {
+    let t = t("badkey");
+    let bad = r#"{"sessionId":"s1","title":"T","remoteMcpServersConfig":{"n":1e999}}"#;
+    fs::write(t.folder(A).join("local_1.json"), bad).unwrap();
+    assert_eq!(t.sync(1), counts(0, 0, 0));
+    assert_eq!(t.raw(A, "local_1.json").unwrap(), bad);
+    assert!(t.raw(B, "local_1.json").is_none());
+}
+
+#[test]
 fn the_archive_index_follows_is_archived_and_other_files_stay() {
     let t = t("index");
     t.put(A, "local_x.json", json!({"sessionId": "s-x", "isArchived": true, "lastActivityAt": 2}));
